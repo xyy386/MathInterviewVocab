@@ -59,12 +59,21 @@ class UpdateEngineTest {
         }
     }
 
+    private val indexUrl = UpdateIndexPolicy.RAW_URL
+    private val signatureUrl = UpdateIndexPolicy.signatureUrl(UpdateIndexPolicy.RAW_URL)
+
+    /** 在指定线路上提供签名索引及其分离签名。 */
+    private fun Transport.serveIndex(index: ByteArray = UpdateFixtures.index(), url: String = indexUrl, signature: ByteArray = UpdateFixtures.sign(index)) {
+        routes[url] = { Response(index) }
+        routes[UpdateIndexPolicy.signatureUrl(url)] = { Response(signature) }
+    }
+
     private fun transport(
         apk: ByteArray = UpdateFixtures.apk,
         checksum: ByteArray = UpdateFixtures.checksum,
-        metadata: ByteArray = UpdateFixtures.metadata(),
+        index: ByteArray = UpdateFixtures.index(checksumBytes = checksum),
     ): Transport = Transport().apply {
-        routes[UpdatePolicy.LATEST_URL] = { Response(metadata) }
+        serveIndex(index)
         routes[UpdateFixtures.release().checksums.url] = { Response(checksum) }
         routes[UpdateFixtures.release().apk.url] = { Response(apk) }
     }
@@ -74,7 +83,7 @@ class UpdateEngineTest {
         identity: ApkIdentity = UpdateFixtures.candidate,
         directory: File = File(temporary.root, "updates"),
         scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
-    ) = UpdateEngine("1.2.0", directory, { UpdateFixtures.installed }, ApkInspector { identity }, remote, scope)
+    ) = UpdateEngine("1.2.0", directory, { UpdateFixtures.installed }, ApkInspector { identity }, remote, scope, UpdateFixtures.indexPublicKey)
 
     @Test fun initializationNeverRequestsNetwork() {
         val remote = transport()
@@ -83,11 +92,11 @@ class UpdateEngineTest {
         assertFalse(File(temporary.root, "updates").exists())
     }
 
-    @Test fun checkOnlyReadsReleaseMetadata() = runBlocking {
+    @Test fun checkOnlyReadsSignedIndex() = runBlocking {
         val remote = transport()
         val engine = engine(remote)
         engine.check()!!.join()
-        assertEquals(listOf(UpdatePolicy.LATEST_URL), remote.requests)
+        assertEquals(listOf(indexUrl, signatureUrl), remote.requests)
         assertEquals("available", engine.state.value.status)
         assertTrue(engine.state.value.canDownload)
         assertFalse(engine.state.value.canInstall)
@@ -105,28 +114,86 @@ class UpdateEngineTest {
         val update = engine.verifiedUpdate()!!
         assertTrue(update.file.readBytes().contentEquals(UpdateFixtures.apk))
         assertEquals(UpdateFixtures.APK_NAME, update.file.name)
-        assertEquals(3, remote.requests.size)
+        assertEquals(4, remote.requests.size)
         assertEquals(update, engine.verifyForInstall())
         assertTrue(remote.responses.all { (it as Response).closed })
         assertFalse(File(update.file.parentFile, "download.partial").exists())
     }
 
     @Test fun missingPlatformReleaseNeverDownloadsDesktopFile() = runBlocking {
-        val remote = transport(metadata = UpdateFixtures.metadata(assets = emptyList()))
+        // 签名索引不可用时退回 GitHub 接口；该版本没有 Android 附件，只提示稍后再试。
+        val remote = Transport().apply { routes[UpdatePolicy.LATEST_URL] = { Response(UpdateFixtures.metadata(assets = emptyList())) } }
         val engine = engine(remote)
         engine.check()!!.join()
         assertEquals("unavailable", engine.state.value.status)
         assertNull(engine.download())
-        assertEquals(1, remote.requests.size)
     }
 
     @Test fun alreadyCurrentReleaseNeedsNoAndroidAssets() = runBlocking {
-        val remote = transport(metadata = UpdateFixtures.metadata("1.2.0", emptyList()))
+        val remote = transport(index = UpdateFixtures.index("1.2.0"))
         val engine = engine(remote)
         engine.check()!!.join()
         assertEquals("current", engine.state.value.status)
         assertNull(engine.download())
-        assertEquals(1, remote.requests.size)
+        assertEquals(2, remote.requests.size)
+    }
+
+    @Test fun unsignedGithubFallbackOnlyOffersReleasePage() = runBlocking {
+        val remote = Transport().apply {
+            routes[UpdatePolicy.LATEST_URL] = { Response(UpdateFixtures.metadata()) }
+            routes[UpdateFixtures.release().checksums.url] = { Response(UpdateFixtures.checksum) }
+            routes[UpdateFixtures.release().apk.url] = { Response(UpdateFixtures.apk) }
+        }
+        val engine = engine(remote)
+        engine.check()!!.join()
+        assertEquals("unavailable", engine.state.value.status)
+        assertEquals(UpdateFixtures.VERSION, engine.state.value.availableVersion)
+        assertFalse(engine.state.value.canDownload)
+        assertTrue(engine.state.value.message.contains("发布页"))
+        assertEquals("${UpdatePolicy.REPOSITORY}/releases/tag/v${UpdateFixtures.VERSION}", engine.releasePage())
+        assertNull(engine.download())
+        assertTrue(remote.requests.none { it.endsWith(".apk") || it.endsWith(UpdatePolicy.CHECKSUM_NAME) })
+    }
+
+    @Test fun tamperedIndexIsNeverInstallable() = runBlocking {
+        val index = UpdateFixtures.index()
+        val forged = UpdateFixtures.index(apkBytes = "attacker-apk".toByteArray())
+        for (withLegacy in listOf(false, true)) {
+            val remote = Transport().apply {
+                serveIndex(forged, signature = UpdateFixtures.sign(index))
+                if (withLegacy) routes[UpdatePolicy.LATEST_URL] = { Response(UpdateFixtures.metadata()) }
+            }
+            val engine = engine(remote, scope = CoroutineScope(SupervisorJob() + Dispatchers.IO))
+            engine.check()!!.join()
+            assertFalse(engine.state.value.canDownload)
+            assertNull(engine.download())
+            if (withLegacy) {
+                assertEquals("unavailable", engine.state.value.status)
+            } else {
+                assertEquals("error", engine.state.value.status)
+                assertEquals("更新索引数字签名无效。", engine.state.value.message)
+            }
+        }
+    }
+
+    @Test fun indexFromAnotherKeyIsRejected() = runBlocking {
+        val remote = transport()
+        val engine = UpdateEngine("1.2.0", File(temporary.root, "updates"), { UpdateFixtures.installed },
+            ApkInspector { UpdateFixtures.candidate }, remote, indexPublicKey = UpdateIndexPolicy.PUBLIC_KEY)
+        engine.check()!!.join()
+        assertEquals("error", engine.state.value.status)
+        assertFalse(engine.state.value.canDownload)
+    }
+
+    @Test fun staleCachedIndexCannotHideKnownNewerVersion() = runBlocking {
+        val remote = transport()
+        val engine = engine(remote)
+        engine.check()!!.join()
+        assertEquals(UpdateFixtures.VERSION, engine.state.value.availableVersion)
+        remote.serveIndex(UpdateFixtures.index("1.2.5"))
+        engine.check()!!.join()
+        assertEquals("error", engine.state.value.status)
+        assertFalse(engine.state.value.canDownload)
     }
 
     @Test fun corruptApkIsRemovedAndRetryCanSucceed() = runBlocking {
@@ -182,22 +249,18 @@ class UpdateEngineTest {
         engine.check()!!.join()
         engine.download()!!.join()
         assertEquals("error", engine.state.value.status)
-        assertEquals(2, remote.requests.size)
+        assertEquals(3, remote.requests.size)
         assertNull(engine.verifiedUpdate())
     }
 
-    @Test fun contradictoryApiAndChecksumHashesAreRejected() = runBlocking {
+    @Test fun contradictoryIndexAndChecksumHashesAreRejected() = runBlocking {
         val checksum = "${"b".repeat(64)}  ${UpdateFixtures.APK_NAME}\n".toByteArray()
-        val metadata = UpdateFixtures.metadata(assets = listOf(
-            UpdateFixtures.asset(UpdateFixtures.APK_NAME, UpdateFixtures.apk),
-            UpdateFixtures.asset(UpdatePolicy.CHECKSUM_NAME, checksum),
-        ))
-        val remote = transport(checksum = checksum, metadata = metadata)
+        val remote = transport(checksum = checksum)
         val engine = engine(remote)
         engine.check()!!.join()
         engine.download()!!.join()
         assertEquals("error", engine.state.value.status)
-        assertEquals(2, remote.requests.size)
+        assertEquals(3, remote.requests.size)
     }
 
     @Test fun invalidPackageOrSignerDoesNotPublishArchive() = runBlocking {
@@ -213,7 +276,7 @@ class UpdateEngineTest {
 
     @Test fun parserExceptionFailsClosedAndDeletesPartial() = runBlocking {
         val remote = transport()
-        val engine = UpdateEngine("1.2.0", File(temporary.root, "updates"), { UpdateFixtures.installed }, ApkInspector { throw IOException("parser failed") }, remote)
+        val engine = UpdateEngine("1.2.0", File(temporary.root, "updates"), { UpdateFixtures.installed }, ApkInspector { throw IOException("parser failed") }, remote, indexPublicKey = UpdateFixtures.indexPublicKey)
         engine.check()!!.join()
         engine.download()!!.join()
         assertEquals("error", engine.state.value.status)
@@ -254,7 +317,7 @@ class UpdateEngineTest {
             override fun close() { cancelled.countDown() }
         }
         val response = Response(byteArrayOf(), contentLength = null, input = slow)
-        val remote = transport().apply { routes[UpdatePolicy.LATEST_URL] = { response } }
+        val remote = transport().apply { routes[indexUrl] = { response } }
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         try {
             val engine = engine(remote, scope = scope)
@@ -265,7 +328,7 @@ class UpdateEngineTest {
             withTimeout(5_000) { job.join() }
             assertTrue(response.cancelled)
             assertEquals("idle", engine.state.value.status)
-            remote.routes[UpdatePolicy.LATEST_URL] = { Response(UpdateFixtures.metadata()) }
+            remote.serveIndex()
             engine.check()!!.join()
             assertEquals("available", engine.state.value.status)
         } finally { scope.cancel() }
@@ -343,7 +406,7 @@ class UpdateEngineTest {
     @Test fun directFailureFallsBackToMirrorRouteForCheckAndDownload() = runBlocking {
         val release = UpdateFixtures.release()
         val remote = Transport().apply {
-            routes["${UpdatePolicy.GH_PROXY.prefix}${UpdatePolicy.LATEST_URL}"] = { Response(UpdateFixtures.metadata()) }
+            serveIndex(url = "${UpdatePolicy.GH_PROXY.prefix}${UpdateIndexPolicy.RAW_URL}")
             routes["${UpdatePolicy.GH_FAST.prefix}${release.checksums.url}"] = { Response(UpdateFixtures.checksum) }
             routes["${UpdatePolicy.GH_FAST.prefix}${release.apk.url}"] = { Response(UpdateFixtures.apk) }
         }
@@ -377,7 +440,7 @@ class UpdateEngineTest {
         }
         val mirrorApkUrl = "${UpdatePolicy.GH_FAST.prefix}${release.apk.url}"
         val remote = Transport().apply {
-            routes[UpdatePolicy.LATEST_URL] = { Response(UpdateFixtures.metadata()) }
+            serveIndex()
             routes[release.checksums.url] = { Response(UpdateFixtures.checksum) }
             routes[release.apk.url] = {
                 Response(apkBytes, contentLength = apkBytes.size.toLong(), input = brokenFirstStream)

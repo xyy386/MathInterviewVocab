@@ -1,0 +1,18 @@
+/* 基础重置与通用元素。 */
+* { box-sizing: border-box; }
+html, body, #root { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+body { user-select: none; }
+button, input, select { font: inherit; color: inherit; }
+button, select, summary { cursor: default; }
+button { -webkit-app-region: no-drag; }
+button:disabled { cursor: default; }
+button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, [tabindex]:focus-visible { outline: 3px solid #2e5aac66; outline-offset: 2px; }
+button { border: 0; }
+button, p, h1, h2, h3 { margin: 0; }
+h1 { font: 700 26px/1.2 var(--serif); }
+h2 { font-size: 13px; line-height: 1.25; font-weight: 600; }
+h3 { font-size: 11px; }
+.icon { flex: 0 0 auto; vertical-align: middle; }
+.muted { color: var(--muted); }
+.caption { font-size: 10px; }
+.is-error { color: var(--red); }

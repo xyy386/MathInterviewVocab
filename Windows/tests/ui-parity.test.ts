@@ -106,7 +106,7 @@ test('favorite and mastery indicators can coexist on the same glossary row', () 
 });
 
 test('detail source contract keeps English, IPA and speech/favorite actions inside its first card', () => {
-    const detail = source('Glossary.tsx').slice(source('Glossary.tsx').indexOf('function TermDetail('));
+    const detail = source('TermDetail.tsx').slice(source('TermDetail.tsx').indexOf('function TermDetail('));
     const firstCardStart = detail.indexOf('<AcademicCard emphasized={term.important} className="term-main-card">');
     assert.ok(firstCardStart > 0);
     const firstCard = detail.slice(firstCardStart, detail.indexOf('</AcademicCard>', firstCardStart));
@@ -149,7 +149,8 @@ test('empty favorite scope shows the same Mac guidance instead of a start button
 });
 
 test('quiz active-source contract preserves labels and routes guarded keyboard actions through shared helpers', () => {
-    const learning = source('Learning.tsx');
+    // 检测页拆分为会话 hook 与三个阶段组件后，契约覆盖全部相关源文件。
+    const learning = ['Learning.tsx', 'useQuizSession.ts', 'QuizActive.tsx'].map(source).join('\n');
     const keyboard = source('keyboard.ts');
     assert.match(learning, /String\.fromCharCode\(65 \+ index\)/);
     assert.match(learning, /quizOptionIndex\(key\)/);
@@ -163,7 +164,7 @@ test('quiz active-source contract preserves labels and routes guarded keyboard a
 });
 
 test('summary-source contract retains the Mac zero-answer and 90/70 percent result wording', () => {
-    const learning = source('Learning.tsx');
+    const learning = ['Learning.tsx', 'quizShared.tsx', 'useQuizSession.ts', 'QuizSetup.tsx', 'QuizActive.tsx', 'QuizSummary.tsx'].map(source).join('\n');
     assertOrder(learning, ['准备好后再开始', 'accuracy >= 90', '掌握得很扎实', 'accuracy >= 70', '再复习一轮就更稳了', '从错题开始巩固']);
     assert.match(learning, /本轮尚未作答/);
     assert.match(learning, /本轮完成 \$\{answeredCount\} 题/);
@@ -271,7 +272,9 @@ test('learning and pronunciation remain offline and do not bundle Apple font-dep
     assert.doesNotMatch(source('useAudio.ts'), /fetch\(|https?:\/\/|google/i);
     const icon = readFileSync(new URL('../resources/icon.svg', import.meta.url), 'utf8');
     assert.doesNotMatch(icon, /<text\b|SF Symbols|New York|SF Mono|font-family/);
-    const css = source('styles.css');
+    // styles.css 只是按序 @import 各分区，颜色与尺寸约束在分区文件中。
+    const css = [source('styles.css'), ...['tokens', 'base', 'shell', 'glossary', 'learning', 'settings', 'responsive']
+        .map(name => source(`styles/${name}.css`))].join('\n');
     for (const color of ['#14213d', '#2e5aac', '#f7f9fc', '#d9e4f2', '#1c7c54', '#b54343']) assert.ok(css.toLowerCase().includes(color));
     assert.doesNotMatch(css, /min-width:\s*1000px|min-height:\s*680px/);
 });

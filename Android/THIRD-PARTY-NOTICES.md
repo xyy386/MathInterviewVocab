@@ -25,6 +25,9 @@ libraries below; the filename identifies the existing shared license resource).
 | Okio | 3.6.0 | [Square](https://github.com/square/okio) and contributors |
 | Guava / failureaccess | 33.3.1-android / 1.0.2 | [Google](https://github.com/google/guava) and contributors |
 | JSpecify annotations | 1.0.0 | [JSpecify](https://github.com/jspecify/jspecify) contributors |
+| Tink (Android) — Ed25519 verification of the signed update index | 1.24.0 | [Google](https://github.com/tink-crypto/tink-java) and contributors |
+| Gson (Tink dependency) | 2.13.2 | [Google](https://github.com/google/gson) and contributors |
+| Error Prone annotations / JSR-305 annotations (Tink dependencies) | see lockfile | Google and contributors |
 
 Gradle Wrapper 8.13 is generated from the official Gradle distribution and is
 Apache-2.0 licensed. Build tools, JDK, Android SDK, test-only dependencies and

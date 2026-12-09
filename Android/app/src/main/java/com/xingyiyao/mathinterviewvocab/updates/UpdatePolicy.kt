@@ -29,7 +29,7 @@ data class UpdateUiState(
     val speedBytesPerSecond: Long = 0,
 )
 
-internal class UpdateFailure(message: String) : IOException(message)
+internal open class UpdateFailure(message: String) : IOException(message)
 
 internal data class StableVersion(val major: Long, val minor: Long, val patch: Long) : Comparable<StableVersion> {
     override fun compareTo(other: StableVersion): Int =
@@ -61,6 +61,8 @@ internal sealed interface ReleaseCheck {
     data object Current : ReleaseCheck
     data class Unavailable(val version: StableVersion, val pageUrl: String, val notes: String) : ReleaseCheck
     data class Available(val release: AndroidRelease) : ReleaseCheck
+    /** 只来自未签名的 GitHub 接口：可以提示新版本并打开发布页，但绝不允许在应用内安装。 */
+    data class PageOnly(val version: StableVersion, val pageUrl: String, val notes: String) : ReleaseCheck
 }
 
 internal data class ApkIdentity(
@@ -114,6 +116,7 @@ internal object UpdatePolicy {
     fun normalizeRouteMode(mode: String): String =
         if (mode in setOf("auto", "mirror", "direct")) mode else "auto"
 
+    /** 旧版未签名元数据线路：签名索引不可用时只用于提示发布页，见 [ReleaseCheck.PageOnly]。 */
     fun metadataCandidates(routeMode: String): List<Pair<UpdateRoute, String>> {
         val mirrorCandidates = listOf(
             GH_PROXY to "${GH_PROXY.prefix}$LATEST_URL",

@@ -50,6 +50,35 @@ internal object UpdateFixtures {
     }
 
     fun release(): AndroidRelease = (UpdatePolicy.parseRelease(metadata(), "1.2.0") as ReleaseCheck.Available).release
+
+    // 签名索引夹具：测试内用 JDK 自带 Ed25519 签名，生产代码用 Tink 验证，互为交叉检查。
+    private val indexKeys: java.security.KeyPair = java.security.KeyPairGenerator.getInstance("Ed25519").generateKeyPair()
+    val indexPublicKey: String = java.util.Base64.getEncoder().encodeToString(indexKeys.public.encoded.takeLast(32).toByteArray())
+
+    fun index(
+        version: String = VERSION,
+        apkBytes: ByteArray = apk,
+        checksumBytes: ByteArray = checksum,
+        build: String = "2",
+    ): ByteArray = """
+        {
+          "schema": 1,
+          "platform": "android-universal",
+          "version": "$version",
+          "build": "$build",
+          "notes": "离线语音与布局改进",
+          "assets": [
+            {"name": "MathInterviewVocab-Android-universal-v$version.apk", "bytes": ${apkBytes.size}, "sha256": "${UpdatePolicy.sha256(apkBytes)}"},
+            {"name": "${UpdatePolicy.CHECKSUM_NAME}", "bytes": ${checksumBytes.size}, "sha256": "${UpdatePolicy.sha256(checksumBytes)}"}
+          ]
+        }
+    """.trimIndent().toByteArray()
+
+    fun sign(bytes: ByteArray): ByteArray = java.security.Signature.getInstance("Ed25519").run {
+        initSign(indexKeys.private)
+        update(bytes)
+        (java.util.Base64.getEncoder().encodeToString(sign()) + "\n").toByteArray()
+    }
 }
 
 class UpdatePolicyTest {

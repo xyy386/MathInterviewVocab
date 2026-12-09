@@ -29,8 +29,8 @@ android {
         applicationId = "com.xingyiyao.mathinterviewvocab"
         minSdk = 29
         targetSdk = 36
-        versionCode = 9
-        versionName = "1.3.7"
+        versionCode = 10
+        versionName = "1.3.8"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {
@@ -179,6 +179,8 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    // 签名更新索引的 Ed25519 验证：minSdk 29 的平台不提供 Ed25519（API 33 起才有）。
+    implementation("com.google.crypto.tink:tink-android:1.24.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
     testImplementation("org.robolectric:robolectric:4.16")

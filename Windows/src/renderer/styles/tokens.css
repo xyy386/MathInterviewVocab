@@ -1,0 +1,20 @@
+/* 设计令牌：颜色、字体与全局排版。 */
+:root {
+  color-scheme: light;
+  --navy: #14213d;
+  --blue: #2e5aac;
+  --paper: #f7f9fc;
+  --grid: #d9e4f2;
+  --green: #1c7c54;
+  --red: #b54343;
+  --muted: rgba(20, 33, 61, .62);
+  --serif: 'Songti SC', 'STSong', 'SimSun', 'Noto Serif CJK SC', serif;
+  --rounded: ui-rounded, 'SF Pro Rounded', 'Segoe UI', 'Microsoft YaHei UI', sans-serif;
+  --mono: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei UI', sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei UI', sans-serif;
+  font-size: 13px;
+  line-height: 1.25;
+  font-synthesis: none;
+  color: var(--navy);
+  background: #fafbfd;
+}

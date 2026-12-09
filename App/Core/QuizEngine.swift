@@ -228,10 +228,14 @@ struct QuizEngine: Sendable {
         // IDs. This avoids visually duplicated options for synonymous entries.
         for candidate in candidates where selected.count < 3 {
             let label = normalizedAnswer(for: candidate, direction: direction)
-            guard selectedIDs.insert(candidate.id).inserted,
-                  selectedLabels.insert(label).inserted else {
+            // 先确认答案文字不重复，再占用编号；否则被跳过的同义词条会被误记为已选，
+            // 导致下方按编号补位永远补不进来（三端规则夹具 synonym-heavy 用例）。
+            guard !selectedIDs.contains(candidate.id),
+                  !selectedLabels.contains(label) else {
                 continue
             }
+            selectedIDs.insert(candidate.id)
+            selectedLabels.insert(label)
             selected.append(candidate)
         }
 
@@ -256,7 +260,7 @@ struct QuizEngine: Sendable {
     ) -> String {
         let answer = direction == .enToZh ? term.chinese : term.english
         return answer
-            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .trimmingCharacters(in: TermFilter.searchTrimCharacters)
             .lowercased()
     }
 }

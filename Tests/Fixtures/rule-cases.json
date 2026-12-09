@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "about": "三端共享业务规则夹具：macOS (Tests/RuleFixtureTests.swift)、Windows (Windows/tests/rules.test.ts)、Android (core/RuleFixtureTest.kt) 读取同一份输入与期望。格式与扩展方式见 docs/RULES-CONTRACT.md。",
+  "terms": [
+    { "id": 1, "subjectID": "analysis", "chinese": "极限", "english": "limit", "definition": "The value a sequence approaches.", "important": true },
+    { "id": 2, "subjectID": "analysis", "chinese": "连续", "english": "continuity", "definition": "A function without jumps.", "important": true },
+    { "id": 3, "subjectID": "analysis", "chinese": "导数", "english": "derivative", "definition": "Instantaneous rate of change.", "important": false },
+    { "id": 4, "subjectID": "analysis", "chinese": "积分", "english": "integral", "definition": "Accumulated area \\(\\int_a^b f\\).", "important": false },
+    { "id": 5, "subjectID": "statistics", "chinese": "原假设", "english": "null hypothesis", "definition": "Usually denoted \\(H_0\\).", "important": true },
+    { "id": 6, "subjectID": "algebra", "chinese": "矩阵", "english": "matrix", "definition": "A rectangular array of numbers.", "important": true },
+    { "id": 7, "subjectID": "algebra", "chinese": "行列式", "english": "determinant", "definition": "Scalar \\(\\det A\\) of a square matrix.", "important": false },
+    { "id": 8, "subjectID": "algebra", "chinese": "特征值", "english": "eigenvalue", "definition": "Scalar with Av equal to a multiple of v.", "important": true },
+    { "id": 9, "subjectID": "algebra", "chinese": "特征根", "english": "eigenvalue", "definition": "Synonym entry sharing the English answer.", "important": false },
+    { "id": 10, "subjectID": "probability", "chinese": "期望", "english": "expectation", "definition": "Mean value of a random variable.", "important": true },
+    { "id": 11, "subjectID": "probability", "chinese": "数学期望", "english": "expectation", "definition": "Synonym entry sharing the English answer.", "important": false },
+    { "id": 12, "subjectID": "probability", "chinese": "方差", "english": "variance", "definition": "Spread around the mean.", "important": false }
+  ],
+  "mastery": [
+    {
+      "name": "wrong enters wrong-book, two correct leave it, three correct master, wrong resets",
+      "steps": [
+        { "termID": 1, "correct": false, "expect": { "streak": 0, "wrong": true, "mastered": false } },
+        { "termID": 1, "correct": true, "expect": { "streak": 1, "wrong": true, "mastered": false } },
+        { "termID": 1, "correct": true, "expect": { "streak": 2, "wrong": false, "mastered": false } },
+        { "termID": 1, "correct": true, "expect": { "streak": 3, "wrong": false, "mastered": true } },
+        { "termID": 1, "correct": true, "expect": { "streak": 4, "wrong": false, "mastered": true } },
+        { "termID": 1, "correct": false, "expect": { "streak": 0, "wrong": true, "mastered": false } }
+      ]
+    },
+    {
+      "name": "answers on other terms never touch a term's streak",
+      "steps": [
+        { "termID": 2, "correct": true },
+        { "termID": 2, "correct": true, "expect": { "streak": 2, "wrong": false, "mastered": false } },
+        { "termID": 3, "correct": false },
+        { "termID": 4, "correct": true },
+        { "termID": 2, "correct": true, "expect": { "streak": 3, "wrong": false, "mastered": true } },
+        { "termID": 3, "correct": true, "expect": { "streak": 1, "wrong": true, "mastered": false } }
+      ]
+    },
+    {
+      "name": "correct answers without a prior mistake never enter the wrong-book",
+      "steps": [
+        { "termID": 6, "correct": true, "expect": { "streak": 1, "wrong": false, "mastered": false } }
+      ]
+    }
+  ],
+  "filter": [
+    { "name": "no filters keeps everything", "filters": {}, "expectIDs": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] },
+    { "name": "empty-string subject means all subjects", "filters": { "subjectID": "" }, "expectIDs": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] },
+    { "name": "search is case-insensitive", "filters": { "query": "LIMIT" }, "expectIDs": [1] },
+    { "name": "search trims NBSP and BOM", "filters": { "query": "  LIMIT﻿" }, "expectIDs": [1] },
+    { "name": "whitespace-only query matches everything", "filters": { "query": " ﻿ " }, "expectIDs": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] },
+    { "name": "formula search ignores LaTeX markup", "filters": { "query": "h0" }, "expectIDs": [5] },
+    { "name": "formula search folds subscript digits", "filters": { "query": "H₀" }, "expectIDs": [5] },
+    { "name": "Chinese substring matches", "filters": { "query": "特征" }, "expectIDs": [8, 9] },
+    { "name": "definition text is searched", "filters": { "query": "rectangular" }, "expectIDs": [6] },
+    { "name": "subject and important combine with AND", "filters": { "subjectID": "algebra", "importantOnly": true }, "expectIDs": [6, 8] },
+    { "name": "favorites only", "filters": { "favoritesOnly": true }, "expectIDs": [3, 8] },
+    { "name": "mistakes only", "filters": { "mistakesOnly": true }, "expectIDs": [2, 10] },
+    { "name": "mistakes within a subject", "filters": { "mistakesOnly": true, "subjectID": "probability" }, "expectIDs": [10] },
+    { "name": "query plus important", "filters": { "query": "eigenvalue", "importantOnly": true }, "expectIDs": [8] },
+    { "name": "no match", "filters": { "query": "zzz-no-such-term" }, "expectIDs": [] }
+  ],
+  "filterProgress": { "favoriteIDs": [3, 8], "wrongIDs": [2, 10], "masteredIDs": [1, 6] },
+  "pool": [
+    { "name": "important including mastered", "preferences": { "scope": "important", "selectedSubjectID": "analysis", "includeMastered": true }, "expectIDs": [1, 2, 5, 6, 8, 10] },
+    { "name": "important excluding mastered", "preferences": { "scope": "important", "selectedSubjectID": "analysis", "includeMastered": false }, "expectIDs": [2, 5, 8, 10] },
+    { "name": "all excluding mastered", "preferences": { "scope": "all", "selectedSubjectID": "analysis", "includeMastered": false }, "expectIDs": [2, 3, 4, 5, 7, 8, 9, 10, 11, 12] },
+    { "name": "one subject", "preferences": { "scope": "subject", "selectedSubjectID": "algebra", "includeMastered": true }, "expectIDs": [6, 7, 8, 9] },
+    { "name": "mistakes", "preferences": { "scope": "mistakes", "selectedSubjectID": "analysis", "includeMastered": true }, "expectIDs": [2, 10] },
+    { "name": "favorites excluding mastered", "preferences": { "scope": "favorites", "selectedSubjectID": "analysis", "includeMastered": false }, "expectIDs": [3, 8] }
+  ],
+  "questionCount": [
+    { "length": "ten", "available": 5, "expect": 5 },
+    { "length": "ten", "available": 30, "expect": 10 },
+    { "length": "twenty", "available": 30, "expect": 20 },
+    { "length": "fifty", "available": 30, "expect": 30 },
+    { "length": "all", "available": 7, "expect": 7 },
+    { "length": "all", "available": 0, "expect": 0 }
+  ],
+  "quiz": [
+    { "name": "count is capped by request", "poolIDs": "all", "distractorIDs": "all", "count": 5, "direction": "zhToEn", "expect": { "count": 5, "directions": ["zhToEn"], "distinctLabels": true } },
+    { "name": "count is capped by pool size", "poolIDs": [1, 2], "distractorIDs": "all", "count": 10, "direction": "enToZh", "expect": { "count": 2, "directions": ["enToZh"], "distinctLabels": true } },
+    { "name": "mixed direction only produces concrete directions", "poolIDs": "all", "distractorIDs": "all", "count": 12, "direction": "mixed", "expect": { "count": 12, "directions": ["zhToEn", "enToZh"] } },
+    { "name": "same-subject distractors when the subject has enough distinct answers", "poolIDs": [1], "distractorIDs": "all", "count": 1, "direction": "zhToEn", "expect": { "count": 1, "directions": ["zhToEn"], "sameSubjectOptions": true, "distinctLabels": true } },
+    { "name": "duplicate pool entries are asked once", "poolIDs": [1, 1, 2, 2], "distractorIDs": "all", "count": 10, "direction": "zhToEn", "expect": { "count": 2, "directions": ["zhToEn"] } },
+    { "name": "fewer than four unique terms produce no quiz", "poolIDs": [1, 2, 3], "distractorIDs": [1, 2, 3, 1], "count": 5, "direction": "zhToEn", "expect": { "count": 0 } },
+    { "name": "synonym-heavy pool still fills four options by ID", "poolIDs": [8], "distractorIDs": [8, 9, 10, 11], "count": 1, "direction": "zhToEn", "expect": { "count": 1, "directions": ["zhToEn"] } },
+    { "name": "synonym-heavy pool fills every requested question", "poolIDs": [8, 9, 10, 11], "distractorIDs": [8, 9, 10, 11], "count": 4, "direction": "zhToEn", "expect": { "count": 4, "directions": ["zhToEn"] } }
+  ],
+  "quizGolden": [
+    {
+      "name": "seeded quiz over the canonical corpus is identical on Windows and Android",
+      "platforms": ["windows", "android"],
+      "corpus": "canonical",
+      "seed": 123,
+      "count": 3,
+      "direction": "mixed",
+      "expectQuestionIDs": ["52-zhToEn-0", "118-enToZh-1", "153-zhToEn-2"],
+      "expectOptionIDs": [[57, 52, 73, 103], [118, 137, 98, 85], [90, 153, 165, 16]]
+    }
+  ]
+}

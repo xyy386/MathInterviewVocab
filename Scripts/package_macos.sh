@@ -4,9 +4,9 @@ set -euo pipefail
 # 在独立临时构建目录中生成 Universal 成品，不覆盖任何已有交付物。
 script_directory="$(cd "$(dirname "$0")" && pwd)"
 project_root="$(cd "$script_directory/.." && pwd)"
-destination="${1:-$project_root/release-artifacts/macos-v1.5.1}"
-version=1.5.1
-build_number=8
+destination="${1:-$project_root/release-artifacts/macos-v1.5.2}"
+version=1.5.2
+build_number=9
 archive_name="MathInterviewVocab-macOS-universal-v$version.zip"
 app_name='数学面试词汇.app'
 

@@ -11,12 +11,13 @@ sourceSets {
     main {
         kotlin.srcDir("../app/src/main/java")
         kotlin.include("**/core/**", "**/audio/AudioInventory.kt", "**/ui/LayoutPolicy.kt", "**/updates/UpdatePolicy.kt",
-            "**/updates/UpdateTransport.kt", "**/updates/UpdateEngine.kt")
+            "**/updates/UpdateTransport.kt", "**/updates/UpdateEngine.kt", "**/updates/UpdateIndex.kt",
+            "**/updates/UpdateOperation.kt", "**/updates/UpdateRouteRacer.kt", "**/updates/ApkDownloader.kt")
     }
     test {
         kotlin.srcDir("../app/src/test/java")
         kotlin.include("**/core/**", "**/audio/AudioInventoryTest.kt", "**/ui/LayoutPolicyTest.kt", "**/updates/UpdatePolicyTest.kt",
-            "**/updates/UpdateEngineTest.kt")
+            "**/updates/UpdateEngineTest.kt", "**/updates/UpdateIndexTest.kt", "**/updates/ApkDownloaderTest.kt")
     }
 }
 tasks.test {
@@ -28,6 +29,7 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("com.google.crypto.tink:tink-android:1.24.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
     testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")

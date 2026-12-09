@@ -1,0 +1,31 @@
+/* 独立设置窗口，grouped form + 即时保存，没有弹窗页脚。 */
+.settings-shell { background: white; color: #252525; }
+.settings-chrome { height: 32px; flex-basis: 32px; background: white; border-bottom: 0; }
+.settings-chrome .window-controls { top: 10px; }
+.settings-window-title { position: absolute; inset: 7px 8px auto 85px; text-align: left; font-size: 13px; font-weight: 600; pointer-events: none; }
+.settings-form { flex: 1; min-height: 0; overflow: auto; padding: 20px; background: white; display: flex; flex-direction: column; gap: 30px; }
+.settings-section h2 { font-size: 13px; font-weight: 600; color: #303035; margin: 0 10px 10px; }
+.settings-group { border-radius: 10px; background: #f5f5f5; padding: 0 10px; }
+.settings-row { min-height: 37px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid #e3e3e5; }
+.settings-accent-row { min-height: 40px; }
+.settings-accent { width: 152px; }
+.settings-accent button { font-size: 13px; }
+.settings-row select { font-size: 13px; }
+.settings-preview-actions { justify-content: flex-start; gap: 10px; min-height: 45px; }
+.settings-preview-actions .secondary-button { border-radius: 6px; background: #e6e6e6; color: #252525; padding: 3px 12px; }
+.settings-value { color: #66666e; }
+.settings-footnote { font-size: 10px; line-height: 14px; padding: 10px 0; min-height: 36px; color: #6e6e75; }
+.settings-reset-row { border: 0; }
+.danger-text-button { background: transparent; color: var(--red); padding: 6px 0; font-size: 13px; }
+.settings-error { color: var(--red); font-size: 10px; }
+.settings-save-error { margin: 0 10px; }
+.update-actions { justify-content: flex-start; flex-wrap: wrap; gap: 8px; padding: 8px 0; }
+.update-actions .secondary-button, .update-actions .primary-button { padding: 4px 10px; border-radius: 6px; font-size: 12px; }
+.update-release-link { color: var(--blue); font-size: 11px; margin-left: auto; padding: 5px 0; }
+.update-version { font-variant-numeric: tabular-nums; }
+.update-status { min-height: 0; padding-bottom: 4px; }
+.update-progress { display: flex; gap: 10px; align-items: center; font-size: 11px; color: #66666e; font-variant-numeric: tabular-nums; }
+.update-progress progress { flex: 1; min-width: 0; accent-color: var(--blue); }
+.update-notes { font-size: 11px; line-height: 1.5; padding: 6px 0; color: #555560; }
+.update-notes summary { cursor: pointer; }
+.update-notes p { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 150px; overflow: auto; margin-top: 8px; }
