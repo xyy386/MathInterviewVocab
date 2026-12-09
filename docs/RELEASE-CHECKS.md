@@ -1,5 +1,17 @@
 # 发布检查说明
 
+## v1.5.2 桌面／Android 1.3.8 三端维护与签名更新索引验收
+
+2026-12-09：macOS 1.5.2 build 9、Windows 1.5.2（file build 1.5.2.9）、Android 1.3.8（versionCode 10），源码提交 `0f098c02eecefb9334ec8424d1f81b8269bbb702`。内容为三端共用规则夹具与 Mac 规则对齐、Android 签名更新索引（参照 t8y2/motty 的“签名清单 + 未签名来源只给发布页”）、Android 更新引擎拆分与三端大文件拆分；规范词库、2328 段离线音频、63 个公式及 `progress.json`／`settings.json` 格式保持不变。
+
+- 规则夹具：[`Tests/Fixtures/rule-cases.json`](../Tests/Fixtures/rule-cases.json) 由 Mac（XCTest）、Windows（`node:test`）、Android（JVM）三端共跑，覆盖掌握度计数、筛选、题量与出题不变量；Windows／Android 另比对 seed 123 的逐字节出题结果。修复前 Mac 在同义词补位、空字符串科目、仅含 BOM／空白的搜索三类用例按预期失败，修复后全部通过。规则说明见 [规则契约](RULES-CONTRACT.md)。
+- 更新索引：[`Tests/Fixtures/update-index-vectors.json`](../Tests/Fixtures/update-index-vectors.json) 30 组签名向量（仅测试用密钥）三端判断一致；`node Scripts/generate_update_index_vectors.mjs --check` 通过。Android 新增 `UpdateIndexTest`（5 项）、`ApkDownloaderTest`（5 项）及 `UpdateEngineTest` 中篡改索引、换钥、未签名 GitHub 兜底只给发布页、旧缓存索引不能掩盖已知新版本等用例。测试用 JDK Ed25519 签名、生产用 Tink 验证，互为交叉实现。规范见 [更新索引](UPDATE-INDEX.md)。
+- 自动化结果（桌面拷贝与主仓库各跑一遍）：Mac XCTest 26 项与 Swift Testing 85 项通过；Windows 222 项测试、类型检查、生产构建、9 组键盘事件、更新界面流程与公式页面验收通过（公式页 0 次网络请求）；Android `logic-tests` 122 项、`:app:testDebugUnitTest` 161 项、`:app:testReleaseUnitTest` 161 项全部通过，0 失败、0 跳过，Debug／Release Lint 均 0 错误（24 条非阻断建议）。Windows 拆分后生产 CSS 与拆分前逐字节相同。
+- [Windows 官方 runner 验收](https://github.com/xyy386/MathInterviewVocab/actions/runs/48307769057)（源码 `0f098c0`，Windows NT 10.0.26100.0）：222 项测试及 11 项原生安装场景通过，初装 1.5.2 夹具、升级到不公开的 1.5.3 夹具，未使用正式签名私钥；托管 runner 不等同实体硬件。
+- 成品：Mac Universal ZIP 由 `package_macos.sh` 构建并通过 ZIP 完整性检查；Windows Setup／便携 ZIP 由 `package-windows.mjs` 构建；Android APK 使用仓库外长期正式密钥签名，`verify-apk.py` 核对证书 `24e92a08…1069`、`1.3.8`／`versionCode 10`、API 29／36、326／130 词库、2328 段音频、63 个公式。引入 Tink 1.24.0 后 APK 为 104,214,538 字节，较 1.3.7 增加 3,297,454 字节。
+- 签名与发布：桌面元数据由 `prepare_desktop_release.mjs` 生成并自验签名；Android 索引由新增的 `Scripts/sign_android_index.mjs` 用 Android 专用 Ed25519 私钥签名，脚本核对私钥与应用内置公钥一致并自验。两个 Release 先建草稿、13 个附件完整回读一致后公开（桌面 `--latest=false`，Android 为 Latest），再匿名下载 13 个附件逐一核对字节数与 SHA-256，之后才提交 `updates/` 更新源与 `Android/latest-release.json`。旧版 Android（≤1.3.7）仍按原 GitHub Latest／`latest-release.json` 路径发现 1.3.8。
+- 证据边界：未进行 Android 实体手机／平板实测；本轮 Mac 更新代码未改动，未重复做 Mac 实际替换／重启，沿用 1.5.0 的验收证据；Windows 原生验证仅限托管 runner。不使用 PD。
+
 ## Android 1.3.7 交互与防误触验收
 
 2026-11-28：Android `1.3.7`（`versionCode 9`）。优化学习记录筛选跳转、界面偏好持久化、闪卡与检测设置交互、跨页词条详情返回、角度锁定滑动防误触与滑动移出顶部撤销横幅；桌面 [`v1.5.1`](VERSION-ARCHIVE.md#v151-桌面附件)、既有历史 Release、326／130 规范词库、2328 段离线音频、63 个离线公式 SVG 及 `progress.json`／`settings.json` 数据格式保持不变。
