@@ -2433,6 +2433,18 @@
 		23B4A9CA31324CE3468D1418 /* CopyFiles */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
+			dstPath = KokoroAudio;
+			dstSubfolderSpec = 7;
+			files = (
+				EA8B3B38CFA22FA8347ED127 /* AUDIO-SOURCES.md in CopyFiles */,
+				77AD786172F2C22A40352379 /* KOKORO-APACHE-2.0.txt in CopyFiles */,
+				79AA6B0937429C61A6A0B77C /* audio-manifest.json in CopyFiles */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B0D7E8D60F309E2225E25262 /* CopyFiles */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
 			dstPath = KokoroAudio/audio;
 			dstSubfolderSpec = 7;
 			files = (
@@ -4764,18 +4776,6 @@
 				DCA545E18FC9FCE897BD08B8 /* ff182b1302898c0b0c9d3f35db24337861611e5a9243918a2f4ab8e382602303.mp3 in CopyFiles */,
 				BE38A1BDA41DEA3BC024A6B2 /* ff18a6c14b32f1eb254b128b8c9ab2e1b1c53f3ed539ee5323f5bc99a3d8bdb8.mp3 in CopyFiles */,
 				B9E765C74309C015542C5767 /* ff96a97014fe7dcf5a9e4a7114574396472fcfdded7717313939413cbeec14f6.mp3 in CopyFiles */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		B0D7E8D60F309E2225E25262 /* CopyFiles */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = KokoroAudio;
-			dstSubfolderSpec = 7;
-			files = (
-				EA8B3B38CFA22FA8347ED127 /* AUDIO-SOURCES.md in CopyFiles */,
-				77AD786172F2C22A40352379 /* KOKORO-APACHE-2.0.txt in CopyFiles */,
-				79AA6B0937429C61A6A0B77C /* audio-manifest.json in CopyFiles */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -9972,7 +9972,7 @@
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 9;
+				CURRENT_PROJECT_VERSION = 10;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Config/Info.plist;
@@ -9981,7 +9981,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.5.2;
+				MARKETING_VERSION = 1.6.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.xingyiyao.MathInterviewVocab;
 				PRODUCT_NAME = MathInterviewVocab;
 				SDKROOT = macosx;
@@ -10161,7 +10161,7 @@
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 9;
+				CURRENT_PROJECT_VERSION = 10;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Config/Info.plist;
@@ -10170,7 +10170,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.5.2;
+				MARKETING_VERSION = 1.6.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.xingyiyao.MathInterviewVocab;
 				PRODUCT_NAME = MathInterviewVocab;
 				SDKROOT = macosx;

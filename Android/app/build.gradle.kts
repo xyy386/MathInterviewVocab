@@ -29,8 +29,8 @@ android {
         applicationId = "com.xingyiyao.mathinterviewvocab"
         minSdk = 29
         targetSdk = 36
-        versionCode = 10
-        versionName = "1.3.8"
+        versionCode = 11
+        versionName = "1.6.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {
