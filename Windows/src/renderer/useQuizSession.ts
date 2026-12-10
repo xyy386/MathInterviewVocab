@@ -37,9 +37,11 @@ export function useQuizSession({ terms, progress, audio, onPreferences, onAnswer
     const startQuiz = useCallback(async (override: Partial<QuizPreferences> = {}) => {
         if (startLock.current || saving) return;
         const nextPreferences = { ...preferences, ...override };
-        const nextPool = makePool(terms, nextPreferences, progress);
-        const nextQuestions = makeQuestions(nextPool, terms,
-            resolveQuestionCount(nextPreferences.questionLength, nextPool.length), nextPreferences.direction);
+        const fullPool = makePool(terms, nextPreferences, progress);
+        const nextCount = resolveQuestionCount(nextPreferences.questionLength, fullPool.length);
+        // 到期复习：先截取最逾期的词条，再交给出题打乱顺序。
+        const nextPool = nextPreferences.scope === 'due' ? fullPool.slice(0, nextCount) : fullPool;
+        const nextQuestions = makeQuestions(nextPool, terms, nextCount, nextPreferences.direction);
         if (nextQuestions.length === 0) {
             setStage('setup');
             return;

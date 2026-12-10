@@ -8,6 +8,7 @@ extension QuizScope {
         case .subject: "指定科目"
         case .mistakes: "错题复习"
         case .favorites: "我的收藏"
+        case .due: "到期复习"
         }
     }
 
@@ -18,6 +19,7 @@ extension QuizScope {
         case .subject: "books.vertical"
         case .mistakes: "arrow.counterclockwise"
         case .favorites: "star.fill"
+        case .due: "clock"
         }
     }
 }
@@ -94,7 +96,8 @@ struct QuizView: View {
             wrongIDs: progress.wrongIDs,
             favoriteIDs: progress.favoriteIDs,
             masteredIDs: progress.masteredIDs,
-            includeMastered: includeMastered
+            includeMastered: includeMastered,
+            srs: progress.srs
         )
     }
 
@@ -122,6 +125,7 @@ struct QuizView: View {
         switch scope {
         case .mistakes: "答错的词汇会自动出现在这里。"
         case .favorites: "先在词汇详情中收藏想要练习的术语。"
+        case .due: "暂时没有到期的词汇。答过的词会按遗忘曲线自动排进复习。"
         default: "请开启“包含已经掌握的词汇”或选择其他范围。"
         }
     }
@@ -144,8 +148,10 @@ struct QuizView: View {
         }
 
         let requestedCount = questionLength.resolvedCount(availableCount: pool.count)
+        // 到期复习：先截取最逾期的词条，再交给出题打乱顺序。
+        let questionPool = scope == .due ? Array(pool.prefix(requestedCount)) : pool
         questions = QuizEngine().makeQuestions(
-            from: pool,
+            from: questionPool,
             distractorsFrom: library.terms,
             count: requestedCount,
             direction: direction

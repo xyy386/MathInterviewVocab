@@ -64,6 +64,76 @@ class RuleFixtureTest {
         }
     }
 
+    private fun srsOf(state: SrsState) = listOf(state.reps, state.intervalDays, state.easePermille, state.lapses,
+        SpacedRepetition.instant(state.due).toEpochMilli())
+    private fun srsOf(value: JsonObject) = listOf(value.int("reps"), value.int("intervalDays"), value.int("easePermille"),
+        value.int("lapses"), SpacedRepetition.instant(value.string("due")).toEpochMilli())
+    private fun srsMap(value: JsonObject) = value.mapValues { srsOf(it.value.jsonObject) }.toSortedMap()
+    private fun srsMap(value: Map<String, SrsState>) = value.mapValues { srsOf(it.value) }.toSortedMap()
+
+    @Test fun srs() {
+        for (item in fixture.array("srs").map { it.jsonObject }) {
+            var progress = ProgressData()
+            item.array("steps").map { it.jsonObject }.forEachIndexed { index, step ->
+                val termID = step.int("termID")
+                val correct = step.bool("correct")
+                progress = VocabularyCore.recordAnswer(progress, QuizAttempt(
+                    "00000000-0000-4000-8000-${(index + 1).toString().padStart(12, '0')}", termID, "zhToEn",
+                    if (correct) termID else termID + 100, termID, step.string("at"),
+                ))
+                val expect = step["expect"]?.jsonObject ?: return@forEachIndexed
+                val label = "${item.string("name")} / step $index"
+                assertEquals(label, srsOf(expect), srsOf(progress.srs.getValue(termID.toString())))
+                expect["streak"]?.let { assertEquals(label, it.jsonPrimitive.int, progress.correctStreak[termID.toString()] ?: 0) }
+                expect["wrong"]?.let { assertEquals(label, it.jsonPrimitive.boolean, termID in progress.wrongIDs) }
+                expect["mastered"]?.let { assertEquals(label, it.jsonPrimitive.boolean, termID in progress.masteredIDs) }
+            }
+        }
+    }
+
+    @Test fun srsMigration() {
+        for (item in fixture.array("srsMigration").map { it.jsonObject }) {
+            val progress = VocabularyJson.decodeProgress(item.getValue("progress").toString(), null,
+                SpacedRepetition.instant(item.string("now")))
+            val expect = item.getValue("expect").jsonObject
+            assertEquals(item.string("name"), expect.ids("masteredIDs"), progress.masteredIDs.sorted())
+            assertEquals(item.string("name"), srsMap(expect.getValue("srs").jsonObject), srsMap(progress.srs))
+        }
+    }
+
+    @Test fun duePool() {
+        for (item in fixture.array("duePool").map { it.jsonObject }) {
+            val srs = item.getValue("srs").jsonObject.mapValues { (_, v) ->
+                val o = v.jsonObject
+                SrsState(o.int("reps"), o.int("intervalDays"), o.int("easePermille"), o.int("lapses"), o.string("due"))
+            }
+            val progress = ProgressData(masteredIDs = item.ids("masteredIDs").toSet(), srs = srs)
+            val preferences = QuizPreferences(scope = "due", includeMastered = item.bool("includeMastered"))
+            val result = VocabularyCore.makePool(terms, preferences, progress, SpacedRepetition.instant(item.string("now"))).map { it.id }
+            assertEquals(item.string("name"), item.ids("expectOrderedIDs"), result)
+        }
+    }
+
+    @Test fun merge() {
+        for (item in fixture.array("merge").map { it.jsonObject }) {
+            val name = item.string("name")
+            val local = VocabularyJson.decodeProgress(item.getValue("local").toString())
+            val imported = VocabularyJson.decodeProgress(item.getValue("imported").toString())
+            val (progress, added) = VocabularyCore.mergeProgress(local, imported)
+            val expect = item.getValue("expect").jsonObject
+            assertEquals(name, expect.array("attemptIDs").map { it.jsonPrimitive.content }, progress.attempts.map { it.id })
+            assertEquals(name, expect.int("addedAttempts"), added)
+            assertEquals(name, expect.ids("favoriteIDs"), progress.favoriteIDs.sorted())
+            assertEquals(name, expect.getValue("correctStreak").jsonObject.mapValues { it.value.jsonPrimitive.int }, progress.correctStreak)
+            assertEquals(name, expect.ids("wrongIDs"), progress.wrongIDs.sorted())
+            assertEquals(name, expect.ids("masteredIDs"), progress.masteredIDs.sorted())
+            assertEquals(name, srsMap(expect.getValue("srs").jsonObject), srsMap(progress.srs))
+            assertEquals(name, expect.string("quizPreferencesScope"), progress.quizPreferences.scope)
+            // 合并结果能按本机格式写回并原样读回。
+            assertEquals(name, progress, VocabularyJson.decodeProgress(VocabularyJson.encodeProgress(progress)))
+        }
+    }
+
     @Test fun filter() {
         for (item in fixture.array("filter").map { it.jsonObject }) {
             val f = item.getValue("filters").jsonObject

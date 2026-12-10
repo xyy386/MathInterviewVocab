@@ -28,9 +28,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Clear
-import androidx.compose.material.icons.outlined.DarkMode
-import androidx.compose.material.icons.outlined.FilterList
-import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
@@ -163,7 +160,7 @@ internal fun GlossaryFilterHeader(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         Icon(
-                            Icons.Outlined.FilterList,
+                            AppIcons.FilterList,
                             contentDescription = "筛选条件",
                             tint = if (filterCount > 0 || filtersExpanded) Academic.Blue else Academic.Ink,
                             modifier = Modifier.size(16.dp),
@@ -199,7 +196,7 @@ internal fun GlossaryFilterHeader(
                             },
                     ) {
                         Icon(
-                            if (darkTheme) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
+                            if (darkTheme) AppIcons.LightMode else AppIcons.DarkMode,
                             contentDescription = if (darkTheme) "切换浅色主题" else "切换深色主题",
                             tint = Academic.Blue,
                             modifier = Modifier.size(20.dp),

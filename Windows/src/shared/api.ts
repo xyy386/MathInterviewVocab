@@ -35,6 +35,11 @@ export interface DataChange {
   persistenceError?: string | null;
 }
 
+export type ProgressTransferResult =
+  | { status: 'cancelled' }
+  | { status: 'exported'; path: string }
+  | { status: 'imported'; addedAttempts: number; totalAttempts: number };
+
 export interface VocabAPI {
   load(): Promise<LoadPayload>;
   toggleFavorite(id: number): Promise<ProgressData>;
@@ -49,6 +54,8 @@ export interface VocabAPI {
   onDataChanged(callback: (change: DataChange) => void): () => void;
   openSettings(): Promise<void>;
   confirmReset(): Promise<boolean>;
+  exportProgress(): Promise<ProgressTransferResult>;
+  importProgress(): Promise<ProgressTransferResult>;
   windowAction(action: 'close' | 'minimize' | 'maximize'): Promise<void>;
   getUpdateState(): Promise<UpdateState>;
   checkForUpdates(): Promise<UpdateState>;

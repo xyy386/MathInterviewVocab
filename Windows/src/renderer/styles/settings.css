@@ -16,6 +16,9 @@
 .settings-value { color: #66666e; }
 .settings-footnote { font-size: 10px; line-height: 14px; padding: 10px 0; min-height: 36px; color: #6e6e75; }
 .settings-reset-row { border: 0; }
+.settings-transfer-actions { display: flex; gap: 8px; }
+.settings-transfer-actions .secondary-button { border-radius: 6px; background: #e6e6e6; color: #252525; padding: 3px 12px; font-size: 12px; }
+.settings-transfer-status { margin: 0; padding: 6px 0; min-height: 0; word-break: break-all; }
 .danger-text-button { background: transparent; color: var(--red); padding: 6px 0; font-size: 13px; }
 .settings-error { color: var(--red); font-size: 10px; }
 .settings-save-error { margin: 0 10px; }

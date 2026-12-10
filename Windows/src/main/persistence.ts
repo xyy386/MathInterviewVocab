@@ -1,9 +1,9 @@
-import { mkdirSync, readFileSync, existsSync, writeFileSync, renameSync, copyFileSync, unlinkSync } from 'node:fs';
+import { mkdirSync, readFileSync, existsSync, writeFileSync, renameSync, copyFileSync, unlinkSync, constants as fsConstants } from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import {
     decodeProgress, defaultProgress, validatePreferences, validateSettings,
-    recordAttempt, toggleFavorite,
+    mergeProgress, recordAttempt, toggleFavorite,
     type ProgressData, type QuizAttempt, type QuizPreferences, type SpeechSettings,
 } from '../shared/core';
 
@@ -58,7 +58,7 @@ export class LocalRepository {
 
     private validateTermIDs(progress: ProgressData): void {
         const ids = [...progress.favoriteIDs, ...progress.wrongIDs, ...progress.masteredIDs,
-            ...Object.keys(progress.correctStreak).map(Number),
+            ...Object.keys(progress.correctStreak).map(Number), ...Object.keys(progress.srs).map(Number),
             ...progress.attempts.flatMap(a => [a.termID, a.selectedOptionID, a.correctOptionID])];
         if (ids.some(id => !this.termIDs.has(id))) throw new Error('记录包含词库中不存在的编号。');
     }
@@ -108,6 +108,41 @@ export class LocalRepository {
         this.progress = next;
         this.progressError = null;
         return next;
+    }
+
+    /** 把当前学习记录原样另存到用户选择的位置。 */
+    exportTo(file: string): void {
+        if (this.progressBlocked) throw new Error('本机学习记录无法读取，暂不能导出。');
+        atomicWrite(file, this.progress);
+    }
+
+    /** 校验并合并导入文件；合并前备份本机记录。损坏的本机记录会先备份，再以导入内容为准。 */
+    importMerge(file: string, now: Date = new Date()): { progress: ProgressData; addedAttempts: number; backupPath: string | null } {
+        let imported: ProgressData;
+        try {
+            imported = decodeProgress(JSON.parse(readFileSync(file, 'utf8')), now);
+            this.validateTermIDs(imported);
+        } catch (error) {
+            throw new Error(`导入文件不是有效的学习记录：${error instanceof Error ? error.message : String(error)}`);
+        }
+        let backupPath: string | null = null;
+        if (existsSync(this.progressFile)) {
+            // 同一毫秒内多次导入也不能覆盖已有备份。
+            backupPath = `${this.progressFile}.backup-${now.getTime()}-${randomUUID().slice(0, 8)}`;
+            copyFileSync(this.progressFile, backupPath, fsConstants.COPYFILE_EXCL);
+        }
+        const local = this.progressBlocked ? { ...defaultProgress(), quizPreferences: this.progress.quizPreferences } : this.progress;
+        const { progress, addedAttempts } = mergeProgress(local, imported);
+        this.validateTermIDs(progress);
+        try { atomicWrite(this.progressFile, progress); }
+        catch (error) {
+            this.progressError = '学习记录保存失败，原记录已保留。';
+            throw error;
+        }
+        this.progressBlocked = false;
+        this.progress = progress;
+        this.progressError = null;
+        return { progress, addedAttempts, backupPath };
     }
 
     setSettings(input: unknown): SpeechSettings {

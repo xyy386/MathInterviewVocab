@@ -13,6 +13,20 @@ struct ProgressDashboardView: View {
         progress.attempts.filter(\.isCorrect).count
     }
 
+    private var dueCount: Int {
+        let ids = Set(library.terms.map(\.id))
+        return progress.dueTermIDs().filter(ids.contains).count
+    }
+
+    private var srsNote: String {
+        let base = "按遗忘曲线安排复习：按时答对的间隔依次拉长，间隔达到 21 天即算掌握。"
+        if dueCount > 0 { return base + "现有 \(dueCount) 个词到期，可在“检测”中选择“到期复习”。" }
+        if let next = progress.nextDueDate() {
+            return base + "下次到期：\(next.formatted(date: .abbreviated, time: .omitted))。"
+        }
+        return base
+    }
+
     private var accuracy: Int {
         guard !progress.attempts.isEmpty else { return 0 }
         return Int(
@@ -48,8 +62,14 @@ struct ProgressDashboardView: View {
                         tint: AcademicTheme.successGreen
                     )
                     ProgressMetric(
+                        value: "\(dueCount)",
+                        label: "到期复习",
+                        icon: "clock",
+                        tint: AcademicTheme.formulaBlue
+                    )
+                    ProgressMetric(
                         value: "\(progress.wrongIDs.count)",
-                        label: "待复习",
+                        label: "错题",
                         icon: "arrow.counterclockwise",
                         tint: AcademicTheme.errorRed
                     )
@@ -72,6 +92,9 @@ struct ProgressDashboardView: View {
                             .foregroundStyle(.secondary)
                     }
                     KnowledgeAxis(progress: overallMastery)
+                    Text(srsNote)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
                 .academicCard()
 

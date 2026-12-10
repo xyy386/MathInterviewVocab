@@ -36,12 +36,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.MenuBook
-import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.DarkMode
-import androidx.compose.material.icons.outlined.LightMode
-import androidx.compose.material.icons.outlined.Quiz
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
@@ -89,9 +84,9 @@ import com.xingyiyao.mathinterviewvocab.updates.UpdateUiState
 
 private data class Destination(val id: String, val title: String, val icon: ImageVector)
 private val destinations = listOf(
-    Destination("glossary", "词汇", Icons.AutoMirrored.Outlined.MenuBook),
-    Destination("quiz", "检测", Icons.Outlined.Quiz),
-    Destination("progress", "学习记录", Icons.Outlined.BarChart),
+    Destination("glossary", "词汇", AppIcons.MenuBook),
+    Destination("quiz", "检测", AppIcons.Quiz),
+    Destination("progress", "学习记录", AppIcons.BarChart),
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -165,7 +160,7 @@ fun VocabularyApp(viewModel: AppViewModel) {
                                 },
                             ) {
                                 Icon(
-                                    if (activeDark) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
+                                    if (activeDark) AppIcons.LightMode else AppIcons.DarkMode,
                                     contentDescription = if (activeDark) "切换浅色主题" else "切换深色主题",
                                     tint = Academic.Blue,
                                 )

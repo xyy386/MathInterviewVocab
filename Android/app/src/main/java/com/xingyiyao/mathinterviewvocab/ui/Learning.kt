@@ -22,8 +22,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.VolumeUp
-import androidx.compose.material.icons.outlined.DragIndicator
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -138,7 +136,7 @@ fun LearningScreen(state: AppUiState, viewModel: AppViewModel) {
                         style = MaterialTheme.typography.titleMedium,
                         color = Academic.Ink,
                     )
-                    DistributionLegendRow("已掌握（连对 ≥ 3）", summary.masteredCount, Academic.Success) {
+                    DistributionLegendRow("已掌握（复习间隔 ≥ 21 天）", summary.masteredCount, Academic.Success) {
                         viewModel.openFilteredGlossary(learningStatus = "mastered")
                     }
                     DistributionLegendRow("学习巩固中", learningCount, Academic.Blue) {
@@ -169,8 +167,18 @@ fun LearningScreen(state: AppUiState, viewModel: AppViewModel) {
                         .padding(6.dp),
                 )
                 Metric(
+                    summary.dueCount.toString(),
+                    "到期复习 ›",
+                    Modifier.clip(RoundedCornerShape(10.dp))
+                        .clickable(enabled = summary.dueCount > 0) {
+                            viewModel.setPreferences(state.progress.quizPreferences.copy(scope = "due"))
+                            viewModel.selectTab("quiz")
+                        }
+                        .padding(6.dp),
+                )
+                Metric(
                     summary.wrongCount.toString(),
-                    "待复习 ›",
+                    "错题 ›",
                     Modifier.clip(RoundedCornerShape(10.dp))
                         .clickable { viewModel.openFilteredGlossary(learningStatus = "mistakes") }
                         .padding(6.dp),
@@ -229,7 +237,7 @@ fun LearningScreen(state: AppUiState, viewModel: AppViewModel) {
                                     style = MaterialTheme.typography.bodySmall,
                                     color = Academic.Muted,
                                 )
-                                Icon(Icons.Outlined.DragIndicator, contentDescription = "长按拖动排序", tint = Academic.Muted)
+                                Icon(AppIcons.DragIndicator, contentDescription = "长按拖动排序", tint = Academic.Muted)
                             }
                         }
                         SubjectSegmentedBar(
@@ -365,7 +373,7 @@ fun LearningScreen(state: AppUiState, viewModel: AppViewModel) {
                                     Text(term.subjectName, style = MaterialTheme.typography.bodySmall, color = Academic.Muted)
                                 }
                                 IconButton(onClick = { viewModel.speak(term.speechText) }) {
-                                    Icon(Icons.AutoMirrored.Outlined.VolumeUp, contentDescription = "朗读", tint = Academic.Blue)
+                                    Icon(AppIcons.VolumeUp, contentDescription = "朗读", tint = Academic.Blue)
                                 }
                             }
                         }
@@ -405,7 +413,7 @@ fun LearningScreen(state: AppUiState, viewModel: AppViewModel) {
                                     Text(term.subjectName, style = MaterialTheme.typography.bodySmall, color = Academic.Muted)
                                 }
                                 IconButton(onClick = { viewModel.speak(term.speechText) }) {
-                                    Icon(Icons.AutoMirrored.Outlined.VolumeUp, contentDescription = "朗读", tint = Academic.Blue)
+                                    Icon(AppIcons.VolumeUp, contentDescription = "朗读", tint = Academic.Blue)
                                 }
                             }
                         }
@@ -448,7 +456,7 @@ fun LearningScreen(state: AppUiState, viewModel: AppViewModel) {
                                 )
                             }
                             IconButton(onClick = { viewModel.speak(term.speechText) }) {
-                                Icon(Icons.AutoMirrored.Outlined.VolumeUp, contentDescription = "朗读", tint = Academic.Blue)
+                                Icon(AppIcons.VolumeUp, contentDescription = "朗读", tint = Academic.Blue)
                             }
                         }
                     }

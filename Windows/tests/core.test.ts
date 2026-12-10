@@ -103,13 +103,19 @@ test('distractors prefer the same subject when it contains sufficient terms', ()
     const questions = makeQuestions([terms[0]], terms, 1, 'enToZh', 4);
     assert.ok(questions[0].options.every(t => t.subjectID === 'subjects'));
 });
-test('wrong -> first correct -> second correct -> mastered on third correct', () => {
+test('wrong -> two correct leave the wrong-book; a same-session streak does not master', () => {
     let progress = recordAttempt(defaultProgress(), attempt(false));
     assert.deepEqual(progress.wrongIDs, [104]);
     progress = recordAttempt(progress, attempt(true)); assert.deepEqual(progress.wrongIDs, [104]);
     progress = recordAttempt(progress, attempt(true)); assert.deepEqual(progress.wrongIDs, []);
-    progress = recordAttempt(progress, attempt(true)); assert.deepEqual(progress.masteredIDs, [104]);
+    progress = recordAttempt(progress, attempt(true)); assert.deepEqual(progress.masteredIDs, []);
     progress = recordAttempt(progress, attempt(false)); assert.deepEqual(progress.masteredIDs, []); assert.equal(progress.correctStreak['104'], 0);
+});
+test('legacy mastered terms keep mastery when the file has no schedule', () => {
+    const progress = decodeProgress({ masteredIDs: [104] }, new Date('2026-12-10T00:00:00Z'));
+    assert.deepEqual(progress.masteredIDs, [104]);
+    assert.equal(progress.srs['104'].intervalDays, 21);
+    assert.equal(progress.srs['104'].due, '2026-12-31T00:00:00.000Z');
 });
 test('favorite status stays separate from learning state', () => {
     const before = defaultProgress(); let progress = toggleFavorite(before, 104);

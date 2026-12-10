@@ -13,11 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.Star
-import androidx.compose.material.icons.outlined.StarBorder
-import androidx.compose.material.icons.outlined.Visibility
-import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -88,7 +84,7 @@ internal fun TermRow(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
-                            Icon(Icons.Outlined.Visibility, null, tint = Academic.Blue, modifier = Modifier.size(15.dp))
+                            Icon(AppIcons.Visibility, null, tint = Academic.Blue, modifier = Modifier.size(15.dp))
                             Text(
                                 "点击显词 · 先看英文回忆中文概念",
                                 style = MaterialTheme.typography.labelMedium,
@@ -116,7 +112,7 @@ internal fun TermRow(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
-                            Icon(Icons.Outlined.Visibility, null, tint = Academic.Blue, modifier = Modifier.size(15.dp))
+                            Icon(AppIcons.Visibility, null, tint = Academic.Blue, modifier = Modifier.size(15.dp))
                             Text(
                                 "点击显词 · 先默想英文表达与发音",
                                 style = MaterialTheme.typography.labelMedium,
@@ -144,7 +140,7 @@ internal fun TermRow(
                     if (term.id in state.progress.masteredIDs) {
                         TermBadge("已掌握", Academic.Success)
                     } else if (streak > 0) {
-                        TermBadge("连对 $streak/3", Academic.Blue)
+                        TermBadge("连对 $streak", Academic.Blue)
                     }
                     if (term.id in state.progress.wrongIDs) TermBadge("待复习", Academic.Error)
                     if (maskMode != "none" && revealed) {
@@ -158,7 +154,7 @@ internal fun TermRow(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(3.dp),
                             ) {
-                                Icon(Icons.Outlined.VisibilityOff, null, tint = Academic.Muted, modifier = Modifier.size(12.dp))
+                                Icon(AppIcons.VisibilityOff, null, tint = Academic.Muted, modifier = Modifier.size(12.dp))
                                 Text("重遮", style = MaterialTheme.typography.labelSmall, color = Academic.Muted)
                             }
                         }
@@ -172,7 +168,7 @@ internal fun TermRow(
                     modifier = Modifier.size(40.dp),
                 ) {
                     Icon(
-                        Icons.AutoMirrored.Outlined.VolumeUp,
+                        AppIcons.VolumeUp,
                         contentDescription = "朗读 ${term.english}",
                         tint = Academic.Blue,
                         modifier = Modifier.size(20.dp),
@@ -184,7 +180,7 @@ internal fun TermRow(
                     modifier = Modifier.size(40.dp),
                 ) {
                     Icon(
-                        if (isFavorite) Icons.Outlined.Star else Icons.Outlined.StarBorder,
+                        if (isFavorite) Icons.Outlined.Star else AppIcons.StarBorder,
                         contentDescription = if (isFavorite) "取消收藏" else "收藏词汇",
                         tint = if (isFavorite) Academic.Blue else Academic.Muted,
                         modifier = Modifier.size(20.dp),

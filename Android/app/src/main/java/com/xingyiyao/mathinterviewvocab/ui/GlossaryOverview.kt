@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.DragIndicator
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -133,7 +132,7 @@ internal fun WelcomePage(state: AppUiState, viewModel: AppViewModel) {
                         Text(subject.englishName, color = Academic.Blue)
                         Text(subject.count.toString() + " 个词汇", color = Academic.Muted, style = MaterialTheme.typography.bodySmall)
                     }
-                    Icon(Icons.Outlined.DragIndicator, contentDescription = "长按拖动排序", tint = Academic.Muted)
+                    Icon(AppIcons.DragIndicator, contentDescription = "长按拖动排序", tint = Academic.Muted)
                 }
             }
         }

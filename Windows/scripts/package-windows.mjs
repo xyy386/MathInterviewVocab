@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { build, Platform, Arch } from 'electron-builder';
+import { pruneLocales } from './prune-locales.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const stage = path.join(root, '.out/app');
@@ -59,6 +60,8 @@ const bundle = paths[0];
 const exe = await readFile(path.join(bundle, '数学面试词汇.exe'));
 const peOffset = exe.readUInt32LE(0x3c);
 if (exe.toString('ascii', peOffset, peOffset + 4) !== 'PE\0\0' || exe.readUInt16LE(peOffset + 4) !== 0x8664) throw new Error('EXE 不是 AMD64 / x64。');
+// 便携 ZIP 与安装包都由这个目录生成，在这里裁掉多余的 Chromium 语言包即可同时作用于两者。
+const locales = await pruneLocales(bundle);
 
 await writeFile(path.join(bundle, '使用说明.txt'), await readFile(path.join(root, 'PORTABLE-README.txt')));
 await writeFile(path.join(bundle, 'PROJECT-LICENSE.txt'), await readFile(path.join(root, '../LICENSE')));
@@ -93,6 +96,7 @@ const installer = await readFile(installerFile);
 const report = { version: metadata.version, target: 'win32-x64', machine: 'AMD64 (0x8664)',
     terms: terms.length, important: terms.filter(term => term.important).length,
     audioFiles: entries.length, audioSource: manifest.source,
+    locales: locales.kept, removedLocales: locales.removed,
     zip: path.basename(zipFile), bytes: zip.length, sha256: createHash('sha256').update(zip).digest('hex'),
     installer: { file: path.basename(installerFile), bytes: installer.length, sha256: createHash('sha256').update(installer).digest('hex') },
     builtAt: new Date().toISOString(), windowsNativeExecutionTested: false, parallelsUsed: false };

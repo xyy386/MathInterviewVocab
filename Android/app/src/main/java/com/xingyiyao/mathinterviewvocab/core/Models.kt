@@ -55,6 +55,8 @@ data class ProgressData(
     val wrongIDs: Set<Int> = emptySet(),
     val masteredIDs: Set<Int> = emptySet(),
     val quizPreferences: QuizPreferences = QuizPreferences(),
+    /** 间隔复习排期，键为词条编号。 */
+    val srs: Map<String, SrsState> = emptyMap(),
 )
 
 data class QuizQuestion(
@@ -93,6 +95,8 @@ data class SubjectProgress(
 )
 
 data class ProgressSummary(
+    val dueCount: Int,
+    val nextDue: String?,
     val attemptedCount: Int,
     val masteredCount: Int,
     val wrongCount: Int,

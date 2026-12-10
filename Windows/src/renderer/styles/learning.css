@@ -67,6 +67,7 @@ progress::-webkit-progress-value { background: var(--blue); border-radius: 4px; 
 .progress-metric { padding: 16px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-height: 136px; }
 .progress-metric > strong { font: 700 22px/1.2 var(--mono); font-variant-numeric: tabular-nums; }
 .progress-metric > small { font-size: 10px; color: var(--muted); }
+.progress-srs-note { margin: 10px 0 0; font-size: 11px; line-height: 1.5; color: var(--muted); }
 .progress-overall { display: flex; flex-direction: column; gap: 15px; }
 .progress-section-title { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .progress-section-title > span { font: 400 11px var(--mono); color: var(--muted); }

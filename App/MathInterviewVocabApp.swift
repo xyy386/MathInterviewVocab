@@ -66,6 +66,7 @@ struct MathInterviewVocabApp: App {
 
         Settings {
             SettingsView()
+                .environment(library)
                 .environment(progress)
                 .environment(speech)
                 .environment(updates)

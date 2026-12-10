@@ -1,5 +1,6 @@
 package com.xingyiyao.mathinterviewvocab.core
 
+import java.time.Instant
 import java.time.OffsetDateTime
 import java.util.Locale
 import kotlinx.serialization.encodeToString
@@ -28,7 +29,7 @@ object VocabularyJson {
         return json.encodeToString(progress) + "\n"
     }
 
-    fun decodeProgress(source: String, validIDs: Set<Int>? = null): ProgressData {
+    fun decodeProgress(source: String, validIDs: Set<Int>? = null, now: Instant = Instant.now()): ProgressData {
         val value = objectValue(json.parseToJsonElement(source))
         val attempts = optionalArray(value, "attempts").map { element ->
             val attempt = objectValue(element)
@@ -48,13 +49,30 @@ object VocabularyJson {
                 correctStreak[id] = integerValue(count, 0, Int.MAX_VALUE.toLong()).toInt()
             }
         }
+        val masteredIDs = idSet(value, "masteredIDs")
+        val srs = if (value.containsKey("srs")) {
+            objectValue(value["srs"]).entries.associate { (id, element) ->
+                require(positiveKey.matches(id) && id.toIntOrNull() != null) { "无效复习排期编号。" }
+                val state = objectValue(element)
+                id to SrsState(
+                    reps = integerValue(state["reps"], 0, Int.MAX_VALUE.toLong()).toInt(),
+                    intervalDays = integerValue(state["intervalDays"], 1, SpacedRepetition.MAX_INTERVAL.toLong()).toInt(),
+                    easePermille = integerValue(state["easePermille"], SpacedRepetition.MIN_EASE.toLong(), 10_000).toInt(),
+                    lapses = integerValue(state["lapses"], 0, Int.MAX_VALUE.toLong()).toInt(),
+                    due = stringValue(state["due"], "复习到期时间"),
+                )
+            }
+        } else {
+            VocabularyCore.migrateLegacyMastery(attempts, masteredIDs, now)
+        }
         val progress = ProgressData(
             attempts = attempts,
             favoriteIDs = idSet(value, "favoriteIDs"),
             correctStreak = correctStreak.toMap(),
             wrongIDs = idSet(value, "wrongIDs"),
-            masteredIDs = idSet(value, "masteredIDs"),
+            masteredIDs = masteredIDs,
             quizPreferences = value["quizPreferences"]?.let(::decodePreferences) ?: QuizPreferences(),
+            srs = srs,
         )
         validateProgress(progress, validIDs)
         return progress
@@ -112,7 +130,12 @@ object VocabularyJson {
             progress.correctStreak.map { (key, count) ->
                 require(positiveKey.matches(key) && count >= 0) { "无效连续答对计数。" }
                 key.toIntOrNull() ?: throw IllegalArgumentException("无效连续答对编号。")
-            } + progress.attempts.flatMap { listOf(it.termID, it.selectedOptionID, it.correctOptionID) }
+            } + progress.attempts.flatMap { listOf(it.termID, it.selectedOptionID, it.correctOptionID) } +
+            progress.srs.map { (key, state) ->
+                SpacedRepetition.validate(state)
+                require(positiveKey.matches(key)) { "无效复习排期编号。" }
+                key.toIntOrNull() ?: throw IllegalArgumentException("无效复习排期编号。")
+            }
         require(referenced.all { it > 0 }) { "词汇编号必须为正整数。" }
         if (validIDs != null) require(referenced.all { it in validIDs }) { "记录包含词库中不存在的编号。" }
         return progress
@@ -194,7 +217,7 @@ object VocabularyJson {
 
     private fun nonNull(element: JsonElement?): JsonElement? = element?.takeUnless { it === JsonNull }
     private val directions = setOf("mixed", "zhToEn", "enToZh")
-    private val scopes = setOf("important", "all", "subject", "mistakes", "favorites")
+    private val scopes = setOf("important", "all", "subject", "mistakes", "favorites", "due")
     private val lengths = setOf("ten", "twenty", "fifty", "all")
     private val positiveKey = Regex("^[1-9][0-9]*$")
     private val uuidPattern = Regex("^[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$")

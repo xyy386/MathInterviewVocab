@@ -10,7 +10,8 @@ export function ProgressView({ terms, progress, audio, persistenceError }: Learn
     const metrics = [
         { value: String(summary.attemptedCount), label: '已检测词汇', icon: 'checklist', color: 'var(--blue)' },
         { value: String(summary.masteredCount), label: '已掌握', icon: 'checkmark.seal.fill', color: 'var(--green)' },
-        { value: String(summary.wrongCount), label: '待复习', icon: 'arrow.counterclockwise', color: 'var(--red)' },
+        { value: String(summary.dueCount), label: '到期复习', icon: 'clock', color: '#b7791f' },
+        { value: String(summary.wrongCount), label: '错题', icon: 'arrow.counterclockwise', color: 'var(--red)' },
         { value: `${summary.accuracyPercentage}%`, label: '总正确率', icon: 'percent', color: 'var(--navy)' },
     ];
     const wrongTerms = summary.wrongTerms.slice(0, 12);
@@ -38,6 +39,11 @@ export function ProgressView({ terms, progress, audio, persistenceError }: Learn
                 <AcademicCard className="progress-overall">
                     <div className="progress-section-title"><h2>总体掌握度</h2><span>{summary.masteredCount} / {terms.length}</span></div>
                     <KnowledgeAxis value={summary.overallMastery} />
+                    <p className="progress-srs-note" data-testid="srs-note">
+                        按遗忘曲线安排复习：按时答对的间隔依次拉长，间隔达到 21 天即算掌握。
+                        {summary.dueCount > 0 ? `现有 ${summary.dueCount} 个词到期，可在“检测”中选择“到期复习”。`
+                            : summary.nextDue ? `下次到期：${new Date(summary.nextDue).toLocaleDateString('zh-CN')}。` : ''}
+                    </p>
                 </AcademicCard>
 
                 <AcademicCard className="progress-subjects">

@@ -11,6 +11,8 @@ contextBridge.exposeInMainWorld('vocab', {
     showSelectionMenu: (text: string) => ipcRenderer.invoke('vocab:selection-menu', text),
     openSettings: () => ipcRenderer.invoke('vocab:open-settings'),
     confirmReset: () => ipcRenderer.invoke('vocab:confirm-reset'),
+    exportProgress: () => ipcRenderer.invoke('vocab:export-progress'),
+    importProgress: () => ipcRenderer.invoke('vocab:import-progress'),
     windowAction: (action: string) => ipcRenderer.invoke('vocab:window-action', action),
     getUpdateState: () => ipcRenderer.invoke('vocab:update-state'),
     checkForUpdates: () => ipcRenderer.invoke('vocab:update-check'),
