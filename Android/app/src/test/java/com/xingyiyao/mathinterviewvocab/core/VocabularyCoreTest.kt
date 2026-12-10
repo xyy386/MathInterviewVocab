@@ -91,7 +91,7 @@ class VocabularyCoreTest {
         assertTrue(questions.all { it.options.map { option -> option.id }.toSet().size == 4 })
     }
 
-    @Test fun twoCorrectAnswersClearMistakeAndThreeMasterTermWithoutChangingFavorites() {
+    @Test fun twoCorrectAnswersClearMistakeAndSameSessionStreakDoesNotMasterWithoutChangingFavorites() {
         var progress = ProgressData(favoriteIDs = setOf(1))
         progress = VocabularyCore.recordAnswer(progress, attempt(1, correct = false))
         assertEquals(setOf(1), progress.wrongIDs)
@@ -101,7 +101,8 @@ class VocabularyCoreTest {
         assertTrue(progress.wrongIDs.isEmpty())
         assertTrue(progress.masteredIDs.isEmpty())
         progress = VocabularyCore.recordAnswer(progress, attempt(4))
-        assertEquals(setOf(1), progress.masteredIDs)
+        // 已掌握改由间隔复习决定（复习间隔 ≥ 21 天），同一时刻连对不会掌握。
+        assertTrue(progress.masteredIDs.isEmpty())
         assertEquals(setOf(1), progress.favoriteIDs)
         progress = VocabularyCore.recordAnswer(progress, attempt(5, correct = false))
         assertTrue(progress.masteredIDs.isEmpty())
@@ -187,18 +188,26 @@ class VocabularyCoreTest {
 
     @Test fun toggleMasteredAndToggleWrongMaintainMutualConsistencyAndStreaks() {
         var progress = ProgressData(wrongIDs = setOf(5), correctStreak = mapOf("5" to 1))
-        progress = VocabularyCore.toggleMastered(progress, 5)
+        val now = java.time.Instant.parse("2026-12-10T00:00:00Z")
+        progress = VocabularyCore.toggleMastered(progress, 5, now)
         assertEquals(setOf(5), progress.masteredIDs)
         assertTrue(progress.wrongIDs.isEmpty())
         assertEquals(3, progress.correctStreak["5"])
+        assertEquals(SrsState(3, 21, 2500, 0, "2026-12-31T00:00:00Z"), progress.srs["5"])
 
-        progress = VocabularyCore.toggleWrong(progress, 5)
+        progress = VocabularyCore.toggleWrong(progress, 5, now)
         assertEquals(setOf(5), progress.wrongIDs)
         assertTrue(progress.masteredIDs.isEmpty())
         assertEquals(0, progress.correctStreak["5"])
+        assertEquals(SrsState(0, 1, 2300, 1, "2026-12-11T00:00:00Z"), progress.srs["5"])
 
         progress = VocabularyCore.toggleWrong(progress, 5)
         assertTrue(progress.wrongIDs.isEmpty())
+
+        progress = VocabularyCore.toggleMastered(progress, 5, now)
+        progress = VocabularyCore.toggleMastered(progress, 5, now)
+        assertTrue(5 !in progress.masteredIDs)
+        assertTrue("5" !in progress.srs)
     }
 
     @Test fun relatedTermsSelectsSameSubjectConceptualNeighbors() {

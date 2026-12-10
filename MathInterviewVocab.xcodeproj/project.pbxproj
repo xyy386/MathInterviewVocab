@@ -1847,6 +1847,7 @@
 		C0355F5525FEB426F21AA17B /* 6e498c406b26f9c08bcce3c93bc6fffb8df7e43f071e1dc78d95ba41d16f11eb.mp3 in CopyFiles */ = {isa = PBXBuildFile; fileRef = CBBFBB945E7535999A2C8886 /* 6e498c406b26f9c08bcce3c93bc6fffb8df7e43f071e1dc78d95ba41d16f11eb.mp3 */; };
 		C04F59D5B5D0A8BC67A147B3 /* 6bb6e25bd1f5a5528152e93c2e184267abecb94d90a43a3db2f2b3040c905ba2.mp3 in CopyFiles */ = {isa = PBXBuildFile; fileRef = 8039ABA32B1234ADFC605E0E /* 6bb6e25bd1f5a5528152e93c2e184267abecb94d90a43a3db2f2b3040c905ba2.mp3 */; };
 		C06102A16744EFFDE6A69666 /* fbafbe310732f7f0c7cd714653da3d53267bdc961a5e362c20e72d3214ad988f.mp3 in CopyFiles */ = {isa = PBXBuildFile; fileRef = 2EDA40A5C583BDA8EE5A30CF /* fbafbe310732f7f0c7cd714653da3d53267bdc961a5e362c20e72d3214ad988f.mp3 */; };
+		C07AACAD2DB3C700B1C3603B /* SpacedRepetitionFixtureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D915768EE16D135E1C562F1C /* SpacedRepetitionFixtureTests.swift */; };
 		C07F8CDD0542661F396DF064 /* 1d0d3401e57cfe3f97b6ee344306f516db98f11cb69477be01e106b62455d4ec.mp3 in CopyFiles */ = {isa = PBXBuildFile; fileRef = B5C4B06F950B9AF01E26F185 /* 1d0d3401e57cfe3f97b6ee344306f516db98f11cb69477be01e106b62455d4ec.mp3 */; };
 		C0960E1BFEB1E2108BC8C488 /* 2bbb54dbcbce77179be899680f0dd8d8ac2b41b27c2db80727ca571c31c835d5.mp3 in CopyFiles */ = {isa = PBXBuildFile; fileRef = 0DB663AB7DDB92F7A5154DCC /* 2bbb54dbcbce77179be899680f0dd8d8ac2b41b27c2db80727ca571c31c835d5.mp3 */; };
 		C0AB76FC8D9854C2B842CB32 /* 3251e786752627a9c4a8f2b2b40230c6c957591245f6ac549fc6753df28c7b13.mp3 in CopyFiles */ = {isa = PBXBuildFile; fileRef = 57CD454FE0B4C8FC56B85B79 /* 3251e786752627a9c4a8f2b2b40230c6c957591245f6ac549fc6753df28c7b13.mp3 */; };
@@ -2302,6 +2303,7 @@
 		F43BD2ED649CB7ACFEEF987E /* 6a0efcfe5d8bcf118d1cce692d35f7769326ffdf9f8d98e4dc6c711a70d126ea.mp3 in CopyFiles */ = {isa = PBXBuildFile; fileRef = C539D36183857CC81C033F24 /* 6a0efcfe5d8bcf118d1cce692d35f7769326ffdf9f8d98e4dc6c711a70d126ea.mp3 */; };
 		F43BE6391C7384F88F7983F9 /* 6201614d9f001c7b79556791fd22435d7f3d2ff16eaa6fd5cf01bfbeb0ecccc3.mp3 in CopyFiles */ = {isa = PBXBuildFile; fileRef = 2494CBAB871863E2A76F2CB0 /* 6201614d9f001c7b79556791fd22435d7f3d2ff16eaa6fd5cf01bfbeb0ecccc3.mp3 */; };
 		F45A668229076B25A754AFEB /* 0e147ed54c17d38f0b7625f2a583da2393b3aa16e4b0d15d1d4cffa6be9b3b65.mp3 in CopyFiles */ = {isa = PBXBuildFile; fileRef = 7696B712F7CCFC9D2C8EB789 /* 0e147ed54c17d38f0b7625f2a583da2393b3aa16e4b0d15d1d4cffa6be9b3b65.mp3 */; };
+		F46818E4129E37E7149A493E /* SpacedRepetition.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B28F58A65D4DF54C8C06199 /* SpacedRepetition.swift */; };
 		F46853E49B5018BF8A1F4E7B /* 9a6c2dbd0361f90ac401922b704f9b2fc78bcd12c47cbbbbb655ab45652443f0.mp3 in CopyFiles */ = {isa = PBXBuildFile; fileRef = 5D7EAC70AA43D4EE066FCC07 /* 9a6c2dbd0361f90ac401922b704f9b2fc78bcd12c47cbbbbb655ab45652443f0.mp3 */; };
 		F46D58E92CA417B024369C38 /* 1fd347beeacbf69e287db7e405deb69fe05458ae778c5bb36ceac328d7b92a83.mp3 in CopyFiles */ = {isa = PBXBuildFile; fileRef = C6628D90A229052800EA99C8 /* 1fd347beeacbf69e287db7e405deb69fe05458ae778c5bb36ceac328d7b92a83.mp3 */; };
 		F47C77859BFD8ACB7B369A61 /* 2363c49a3bc5bd1efe6c59c9507058237c2f2213eb260db5138b1a981602301f.mp3 in CopyFiles */ = {isa = PBXBuildFile; fileRef = 5DE2F454617E3D8D17128C36 /* 2363c49a3bc5bd1efe6c59c9507058237c2f2213eb260db5138b1a981602301f.mp3 */; };
@@ -2429,18 +2431,6 @@
 
 /* Begin PBXCopyFilesBuildPhase section */
 		23B4A9CA31324CE3468D1418 /* CopyFiles */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = KokoroAudio;
-			dstSubfolderSpec = 7;
-			files = (
-				EA8B3B38CFA22FA8347ED127 /* AUDIO-SOURCES.md in CopyFiles */,
-				77AD786172F2C22A40352379 /* KOKORO-APACHE-2.0.txt in CopyFiles */,
-				79AA6B0937429C61A6A0B77C /* audio-manifest.json in CopyFiles */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		B0D7E8D60F309E2225E25262 /* CopyFiles */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
 			dstPath = KokoroAudio/audio;
@@ -4777,6 +4767,18 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B0D7E8D60F309E2225E25262 /* CopyFiles */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = KokoroAudio;
+			dstSubfolderSpec = 7;
+			files = (
+				EA8B3B38CFA22FA8347ED127 /* AUDIO-SOURCES.md in CopyFiles */,
+				77AD786172F2C22A40352379 /* KOKORO-APACHE-2.0.txt in CopyFiles */,
+				79AA6B0937429C61A6A0B77C /* audio-manifest.json in CopyFiles */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
@@ -6055,6 +6057,7 @@
 		8AB0F770A163EA1EDD2ADF6D /* 50846d50b0318e94f33b3e3a985a0a66a71a1008df57a741d16703de2c79b2a9.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = 50846d50b0318e94f33b3e3a985a0a66a71a1008df57a741d16703de2c79b2a9.mp3; sourceTree = "<group>"; };
 		8AD63165496E5A07B69ED900 /* d66a8a238b1b65cfc3a6755ff181bf60658413b4c7c416d935e8c9770a295594.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = d66a8a238b1b65cfc3a6755ff181bf60658413b4c7c416d935e8c9770a295594.mp3; sourceTree = "<group>"; };
 		8AF28562280FA9D63968B2A3 /* 1ef6f5d9f39ba1ec456593a0ff0bd5c3557be395d9aafc149a28f6e6be9116d5.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = 1ef6f5d9f39ba1ec456593a0ff0bd5c3557be395d9aafc149a28f6e6be9116d5.mp3; sourceTree = "<group>"; };
+		8B28F58A65D4DF54C8C06199 /* SpacedRepetition.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpacedRepetition.swift; sourceTree = "<group>"; };
 		8B2FA80BD839F4DD1F11ED5E /* a274d25da63ebebf220d10a24478c6c3f3e9aa2f00b746b34789f86c829f1a60.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = a274d25da63ebebf220d10a24478c6c3f3e9aa2f00b746b34789f86c829f1a60.mp3; sourceTree = "<group>"; };
 		8B5498D71F247D48FF5D5728 /* 86c937615d26f87a6904718b445f22cb4131ecbad51343b406ce2520626f7e44.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = 86c937615d26f87a6904718b445f22cb4131ecbad51343b406ce2520626f7e44.mp3; sourceTree = "<group>"; };
 		8B5CA0902CFE1D111797D7C7 /* 47fe79ec8f3f0030b65d2a5ff352048a00cb61748459d72035e91ffa3f28bc57.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = 47fe79ec8f3f0030b65d2a5ff352048a00cb61748459d72035e91ffa3f28bc57.mp3; sourceTree = "<group>"; };
@@ -6841,6 +6844,7 @@
 		D8F253BE382A4CDFABE67F25 /* c8143833458b48a0394bf9ac39d7dd0f4bdf82508898d68d3599235d11c5e46b.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = c8143833458b48a0394bf9ac39d7dd0f4bdf82508898d68d3599235d11c5e46b.mp3; sourceTree = "<group>"; };
 		D90028D35A2EC578340DF249 /* 741ef990733b2c7730d205b414e9a6cf74e8fe0d114b3b117f6790b0d9527e3a.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = 741ef990733b2c7730d205b414e9a6cf74e8fe0d114b3b117f6790b0d9527e3a.mp3; sourceTree = "<group>"; };
 		D90BAFF7B71324C4BA60C223 /* b789f262dad8988980c6be1d7b0347a87437ea1127d5007ef3d764d91b0e1a0b.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = b789f262dad8988980c6be1d7b0347a87437ea1127d5007ef3d764d91b0e1a0b.mp3; sourceTree = "<group>"; };
+		D915768EE16D135E1C562F1C /* SpacedRepetitionFixtureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpacedRepetitionFixtureTests.swift; sourceTree = "<group>"; };
 		D91FC71004643C2DF06E84DE /* 217c1ce53afe7b06fc04063cf6666e61e5525b21aac3084b141db9dc4e7f63d7.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = 217c1ce53afe7b06fc04063cf6666e61e5525b21aac3084b141db9dc4e7f63d7.mp3; sourceTree = "<group>"; };
 		D92732FEB915CAF9EA223285 /* d1762921f3cef8dcfafdb7a880f89033c8f50fc03450a56cdd71111c6bdc5d14.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = d1762921f3cef8dcfafdb7a880f89033c8f50fc03450a56cdd71111c6bdc5d14.mp3; sourceTree = "<group>"; };
 		D981F46FA83A746E3ABBE110 /* 94c172618c568ad9848f9f5d84b14ba9925a6494b75ec3ccc228a23ea809b69a.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = 94c172618c568ad9848f9f5d84b14ba9925a6494b75ec3ccc228a23ea809b69a.mp3; sourceTree = "<group>"; };
@@ -7265,6 +7269,7 @@
 				23CFCA52E3677ABB40A372B1 /* ProgressStore.swift */,
 				9B63530DBE4A72C799914B29 /* Pronunciation.swift */,
 				0C7F378C31CB91209F612936 /* QuizEngine.swift */,
+				8B28F58A65D4DF54C8C06199 /* SpacedRepetition.swift */,
 				F2D04D184DA6337E6B65FF18 /* StudyShortcuts.swift */,
 				7D1D0149050BF3022DE92A9D /* Term.swift */,
 				52C20F5EECCAF9DF297505B1 /* TermFilter.swift */,
@@ -7347,6 +7352,7 @@
 				131CD15E427036C58DC3F220 /* PronunciationTests.swift */,
 				F5AB95EC0DAA0C52096CBA63 /* QuizEngineTests.swift */,
 				870CA60D4F7EA868BA389897 /* RuleFixtureTests.swift */,
+				D915768EE16D135E1C562F1C /* SpacedRepetitionFixtureTests.swift */,
 				F5D67945E659019385445D43 /* SparkleUpdateTests.swift */,
 				6E8B3D5DF388E344803BD4EE /* SpeechSelectionSanitizerTests.swift */,
 				72725AF3A9C7B3E1A230D4B3 /* StudyKeyboardIntegrationTests.swift */,
@@ -9889,6 +9895,7 @@
 				B47E84B0DA01E8C65FD9EB1B /* PronunciationTests.swift in Sources */,
 				67B7A82DF5443D177CD1385F /* QuizEngineTests.swift in Sources */,
 				D87BE721A78ED7301BAD6E0A /* RuleFixtureTests.swift in Sources */,
+				C07AACAD2DB3C700B1C3603B /* SpacedRepetitionFixtureTests.swift in Sources */,
 				C2593D5BDE64040E4A8CBC64 /* SparkleUpdateTests.swift in Sources */,
 				376D7F1C97D940D3C96130A3 /* SpeechSelectionSanitizerTests.swift in Sources */,
 				427549F0D5EEE0FEFC2BCFF9 /* StudyKeyboardIntegrationTests.swift in Sources */,
@@ -9929,6 +9936,7 @@
 				73CFD7BAEEF7D652C698568B /* SelectablePronunciationText.swift in Sources */,
 				1FB072520553A833BD2E5974 /* SettingsView.swift in Sources */,
 				331542422E0ACD6735A457A5 /* SoftwareUpdateSection.swift in Sources */,
+				F46818E4129E37E7149A493E /* SpacedRepetition.swift in Sources */,
 				D74957D74AB566D140AACD32 /* SpeechSelectionSanitizer.swift in Sources */,
 				B0630FF83E81F61866E38500 /* SpeechService.swift in Sources */,
 				8C65A48C694B6F67A10216B8 /* StudyShortcuts.swift in Sources */,

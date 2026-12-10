@@ -8,6 +8,7 @@ import com.xingyiyao.mathinterviewvocab.core.VocabularyCore
 import com.xingyiyao.mathinterviewvocab.core.VocabularyJson
 import java.io.File
 import java.io.IOException
+import java.time.Instant
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -111,6 +112,41 @@ class ProgressRepository internal constructor(
             publishError()
             throw IOException(error.value, failure)
         }
+    }
+
+    /** 导出当前学习记录（与 progress.json 同一格式）。 */
+    suspend fun exportProgress(): String = locked {
+        requireLoaded()
+        requireProgressWritable()
+        VocabularyJson.encodeProgress(progress.value)
+    }
+
+    data class ImportSummary(val addedAttempts: Int, val totalAttempts: Int)
+
+    /** 校验并合并导入内容；合并前备份本机文件。损坏的本机记录先备份，再以导入内容为准。 */
+    suspend fun importMerge(source: String, now: Instant = Instant.now()): ImportSummary = locked {
+        requireLoaded()
+        val imported = try {
+            VocabularyJson.decodeProgress(source, validIDs, now)
+        } catch (failure: Exception) {
+            throw IllegalArgumentException("导入文件不是有效的学习记录：${failure.message ?: failure.javaClass.simpleName}", failure)
+        }
+        val local = if (progressBlocked) ProgressData(quizPreferences = progress.value.quizPreferences) else progress.value
+        val merged = VocabularyCore.mergeProgress(local, imported)
+        VocabularyJson.validateProgress(merged.progress, validIDs)
+        try {
+            if (progressDocument.exists()) progressDocument.backup()
+            progressDocument.write(VocabularyJson.encodeProgress(merged.progress))
+            mutableProgress.value = merged.progress
+            progressBlocked = false
+            progressError = null
+            publishError()
+        } catch (failure: Exception) {
+            progressError = "学习记录导入未确认成功，原记录已保留，请重试。${detail(failure)}"
+            publishError()
+            throw IOException(error.value, failure)
+        }
+        ImportSummary(merged.addedAttempts, merged.progress.attempts.size)
     }
 
     suspend fun resetKeepingPreferences(): Unit = locked {

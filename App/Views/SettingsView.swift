@@ -1,11 +1,16 @@
+import AppKit
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct SettingsView: View {
+    @Environment(TermLibrary.self) private var library
     @Environment(ProgressStore.self) private var progress
     @Environment(SpeechService.self) private var speech
 
     var showsResetButton = true
     @State private var showingResetConfirmation = false
+    @State private var transferMessage: String?
+    @State private var transferFailed = false
 
     var body: some View {
         @Bindable var speech = speech
@@ -64,6 +69,19 @@ struct SettingsView: View {
                 LabeledContent("账号", value: "不需要")
                 LabeledContent("学习与发音联网", value: "不需要")
 
+                LabeledContent("换设备") {
+                    HStack(spacing: 8) {
+                        Button("导出学习记录…", action: exportProgress)
+                        Button("导入并合并…", action: importProgress)
+                    }
+                }
+                if let transferMessage {
+                    Text(transferMessage)
+                        .font(.caption)
+                        .foregroundStyle(transferFailed ? AcademicTheme.errorRed : .secondary)
+                        .textSelection(.enabled)
+                }
+
                 if showsResetButton {
                     Button("清空本机学习记录", role: .destructive) {
                         showingResetConfirmation = true
@@ -87,5 +105,45 @@ struct SettingsView: View {
         } message: {
             Text("答题、错题、掌握状态和收藏都会从当前设备删除。")
         }
+    }
+
+    /// 导出为与 progress.json 同格式的文件，可在 Windows／Android 版导入合并。
+    private func exportProgress() {
+        let panel = NSSavePanel()
+        panel.title = "导出学习记录"
+        panel.allowedContentTypes = [.json]
+        let date = Date().formatted(.iso8601.year().month().day().dateSeparator(.omitted))
+        panel.nameFieldStringValue = "MathInterviewVocab-progress-\(date).json"
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            try progress.exportData().write(to: url, options: .atomic)
+            report("已导出到 \(url.path)", failed: false)
+        } catch {
+            report("导出失败：\(error.localizedDescription)", failed: true)
+        }
+    }
+
+    private func importProgress() {
+        let panel = NSOpenPanel()
+        panel.title = "导入并合并学习记录"
+        panel.allowedContentTypes = [.json]
+        panel.allowsMultipleSelection = false
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
+            guard size <= 32 * 1024 * 1024 else { throw ProgressImportError.invalid("文件过大。") }
+            let summary = try progress.importMerging(
+                Data(contentsOf: url),
+                validTermIDs: Set(library.terms.map(\.id))
+            )
+            report("已合并：新增 \(summary.addedAttempts) 次作答，共 \(summary.totalAttempts) 次。合并前的记录已备份。", failed: false)
+        } catch {
+            report(error.localizedDescription, failed: true)
+        }
+    }
+
+    private func report(_ message: String, failed: Bool) {
+        transferMessage = message
+        transferFailed = failed
     }
 }

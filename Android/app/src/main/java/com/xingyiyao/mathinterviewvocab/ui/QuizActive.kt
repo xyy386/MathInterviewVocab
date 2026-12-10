@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Star
-import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -138,7 +137,7 @@ internal fun ActiveQuiz(state: AppUiState, viewModel: AppViewModel) {
                     modifier = Modifier.heightIn(min = 48.dp).bounceClick(!state.busy),
                 ) {
                     Icon(
-                        if (question.term.id in state.progress.favoriteIDs) Icons.Outlined.Star else Icons.Outlined.StarBorder,
+                        if (question.term.id in state.progress.favoriteIDs) Icons.Outlined.Star else AppIcons.StarBorder,
                         contentDescription = null,
                     )
                     Text(if (question.term.id in state.progress.favoriteIDs) " 取消收藏" else " 收藏词汇")

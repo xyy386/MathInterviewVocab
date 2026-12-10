@@ -280,6 +280,59 @@ class ProgressRepositoryTest {
         assertEquals(source, file.readText())
     }
 
+    @Test fun exportedProgressMergesIntoAnotherDeviceWithBackupAndIsIdempotent() = runBlocking<Unit> {
+        val a = repository(temporary.newFolder("a"))
+        a.load()
+        a.toggleFavorite(5)
+        a.recordAnswer(attempt(1, termID = 104, correct = false))
+        val exported = a.exportProgress()
+        assertEquals(a.progress.value, VocabularyJson.decodeProgress(exported, ids))
+
+        val folder = temporary.newFolder("b")
+        val b = repository(folder)
+        b.load()
+        b.toggleFavorite(7)
+        val before = File(folder, "progress.json").readText()
+        val summary = b.importMerge(exported)
+        assertEquals(1, summary.addedAttempts)
+        assertEquals(setOf(5, 7), b.progress.value.favoriteIDs)
+        assertEquals(setOf(104), b.progress.value.wrongIDs)
+        assertNotNull(b.progress.value.srs["104"])
+        val backups = folder.listFiles()!!.filter { it.name.startsWith("progress.json.backup-") }
+        assertEquals(1, backups.size)
+        assertEquals(before, backups.single().readText())
+        assertEquals(0, b.importMerge(exported).addedAttempts)
+        val reloaded = repository(folder)
+        reloaded.load()
+        assertEquals(b.progress.value, reloaded.progress.value)
+    }
+
+    @Test fun invalidImportIsRejectedWithoutBackupOrWrite() = runBlocking<Unit> {
+        val repository = repository()
+        repository.load()
+        repository.toggleFavorite(3)
+        val before = File(temporary.root, "progress.json").readText()
+        for (source in listOf("{\"favoriteIDs\":[999]}", "{broken", "[]")) {
+            val failure = expectFailure { repository.importMerge(source) }
+            assertTrue(failure.message!!, failure.message!!.startsWith("导入文件不是有效的学习记录"))
+        }
+        assertEquals(before, File(temporary.root, "progress.json").readText())
+        assertTrue(temporary.root.listFiles()!!.none { it.name.contains(".backup-") })
+    }
+
+    @Test fun importFromDesktopFileWithMillisecondsAndUppercaseIDsWorks() = runBlocking<Unit> {
+        val repository = repository()
+        repository.load()
+        val desktop = """{"attempts":[{"id":"5A3C0D1E-2B4F-4C6D-8E9F-0A1B2C3D4E5F","termID":12,"direction":"enToZh",
+            "selectedOptionID":12,"correctOptionID":12,"answeredAt":"2026-12-01T08:30:00.123Z"}],
+            "favoriteIDs":[12],"correctStreak":{"12":1},"wrongIDs":[],"masteredIDs":[]}"""
+        repository.importMerge(desktop)
+        // 旧格式文件没有排期也没有已掌握词条，合并后不凭空生成排期。
+        assertTrue(repository.progress.value.srs.isEmpty())
+        assertEquals(1, repository.progress.value.attempts.size)
+        assertEquals(setOf(12), repository.progress.value.favoriteIDs)
+    }
+
     private suspend fun expectFailure(operation: suspend () -> Unit): Throwable {
         try { operation() } catch (failure: Exception) { return failure }
         throw AssertionError("Expected operation to fail.")

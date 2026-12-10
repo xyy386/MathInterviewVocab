@@ -30,6 +30,7 @@ export const scopes: { value: QuizScope; title: string; icon: string }[] = [
     { value: 'subject', title: '指定科目', icon: 'books.vertical' },
     { value: 'mistakes', title: '错题复习', icon: 'arrow.counterclockwise' },
     { value: 'favorites', title: '我的收藏', icon: 'star.fill' },
+    { value: 'due', title: '到期复习', icon: 'clock' },
 ];
 
 export const lengths: { value: QuizLength; title: string }[] = [
@@ -40,6 +41,7 @@ export const lengths: { value: QuizLength; title: string }[] = [
 export function emptyScopeMessage(scope: QuizScope): string {
     if (scope === 'mistakes') return '答错的词汇会自动出现在这里。';
     if (scope === 'favorites') return '先在词汇详情中收藏想要练习的术语。';
+    if (scope === 'due') return '暂时没有到期的词汇。答过的词会按遗忘曲线自动排进复习。';
     return '请开启“包含已经掌握的词汇”或选择其他范围。';
 }
 

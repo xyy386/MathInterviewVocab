@@ -1,6 +1,7 @@
 package com.xingyiyao.mathinterviewvocab.core
 
 import java.text.Normalizer
+import java.time.Instant
 import java.util.Locale
 import kotlin.math.roundToInt
 import kotlin.random.Random
@@ -53,8 +54,22 @@ object VocabularyCore {
         }
     }
 
-    fun makePool(terms: List<Term>, preferences: QuizPreferences, progress: ProgressData): List<Term> {
+    /** 有排期且已到期的词条，最逾期优先，同时刻按编号。 */
+    fun dueTerms(terms: List<Term>, progress: ProgressData, now: Instant = Instant.now()): List<Term> = terms
+        .mapNotNull { term -> progress.srs[term.id.toString()]?.takeIf { SpacedRepetition.isDue(it, now) }?.let { term to SpacedRepetition.instant(it.due) } }
+        .sortedWith(compareBy<Pair<Term, Instant>> { it.second }.thenBy { it.first.id })
+        .map { it.first }
+
+    /** 旧文件没有排期：已掌握词条从最后作答时刻（没有则 now）起排 21 天。 */
+    fun migrateLegacyMastery(attempts: List<QuizAttempt>, masteredIDs: Set<Int>, now: Instant): Map<String, SrsState> =
+        masteredIDs.associate { id -> id.toString() to SpacedRepetition.seededMastery(lastAnsweredAt(attempts, id) ?: now) }
+
+    private fun lastAnsweredAt(attempts: List<QuizAttempt>, termID: Int): Instant? =
+        attempts.filter { it.termID == termID }.maxOfOrNull { SpacedRepetition.instant(it.answeredAt) }
+
+    fun makePool(terms: List<Term>, preferences: QuizPreferences, progress: ProgressData, now: Instant = Instant.now()): List<Term> {
         VocabularyJson.validatePreferences(preferences)
+        if (preferences.scope == "due") return dueTerms(terms, progress, now)
         return terms.filter { term ->
             val inScope = when (preferences.scope) {
                 "all" -> true
@@ -132,20 +147,64 @@ object VocabularyCore {
         val correct = attempt.selectedOptionID == attempt.correctOptionID
         val previous = progress.correctStreak[attempt.termID.toString()] ?: 0
         val streak = if (correct) previous.toLong().plus(1).coerceAtMost(Int.MAX_VALUE.toLong()).toInt() else 0
+        val key = attempt.termID.toString()
+        val schedule = SpacedRepetition.schedule(progress.srs[key], correct, attempt.answeredAt)
         val wrong = progress.wrongIDs.toMutableSet()
         val mastered = progress.masteredIDs.toMutableSet()
-        if (!correct) {
-            wrong += attempt.termID
-            mastered -= attempt.termID
-        } else {
-            if (streak >= 2) wrong -= attempt.termID
-            if (streak >= 3) mastered += attempt.termID
-        }
+        if (!correct) wrong += attempt.termID else if (streak >= 2) wrong -= attempt.termID
+        if (SpacedRepetition.isMastered(schedule)) mastered += attempt.termID else mastered -= attempt.termID
         return progress.copy(
             attempts = progress.attempts + attempt,
-            correctStreak = progress.correctStreak + (attempt.termID.toString() to streak),
+            correctStreak = progress.correctStreak + (key to streak),
             wrongIDs = wrong.toSet(),
             masteredIDs = mastered.toSet(),
+            srs = progress.srs + (key to schedule),
+        )
+    }
+
+    data class MergeResult(val progress: ProgressData, val addedAttempts: Int)
+
+    /** 导入合并：作答取并集，每个词条跟随最后作答更晚的一方；规则见 docs/RULES-CONTRACT.md。 */
+    fun mergeProgress(local: ProgressData, imported: ProgressData): MergeResult {
+        val seen = local.attempts.map { it.id.lowercase(Locale.ROOT) }.toMutableSet()
+        val added = imported.attempts.filter { seen.add(it.id.lowercase(Locale.ROOT)) }
+        val attempts = (local.attempts + added).sortedWith(
+            compareBy<QuizAttempt> { SpacedRepetition.instant(it.answeredAt) }.thenBy { it.id.lowercase(Locale.ROOT) },
+        )
+        fun keys(progress: ProgressData) = progress.attempts.map { it.termID } + progress.wrongIDs + progress.masteredIDs +
+            progress.correctStreak.keys.map(String::toInt) + progress.srs.keys.map(String::toInt)
+        val streaks = linkedMapOf<String, Int>()
+        val srs = linkedMapOf<String, SrsState>()
+        val wrong = mutableSetOf<Int>()
+        val mastered = mutableSetOf<Int>()
+        for (id in (keys(local) + keys(imported)).toSortedSet()) {
+            val key = id.toString()
+            val localLast = lastAnsweredAt(local.attempts, id)
+            val importedLast = lastAnsweredAt(imported.attempts, id)
+            if (localLast == null && importedLast == null) {
+                listOfNotNull(local.correctStreak[key], imported.correctStreak[key]).maxOrNull()?.let { streaks[key] = it }
+                if (id in local.wrongIDs || id in imported.wrongIDs) wrong += id
+                if (id in local.masteredIDs || id in imported.masteredIDs) mastered += id
+                (local.srs[key] ?: imported.srs[key])?.let { srs[key] = it }
+                continue
+            }
+            val winner = if (importedLast != null && (localLast == null || importedLast.isAfter(localLast))) imported else local
+            winner.correctStreak[key]?.let { streaks[key] = it }
+            if (id in winner.wrongIDs) wrong += id
+            if (id in winner.masteredIDs) mastered += id
+            winner.srs[key]?.let { srs[key] = it }
+        }
+        return MergeResult(
+            ProgressData(
+                attempts = attempts,
+                favoriteIDs = (local.favoriteIDs + imported.favoriteIDs).toSortedSet(),
+                correctStreak = streaks.toMap(),
+                wrongIDs = wrong.toSortedSet(),
+                masteredIDs = mastered.toSortedSet(),
+                quizPreferences = local.quizPreferences,
+                srs = srs.toMap(),
+            ),
+            added.size,
         )
     }
 
@@ -156,39 +215,47 @@ object VocabularyCore {
         return progress.copy(favoriteIDs = favorites.toSet())
     }
 
-    fun toggleMastered(progress: ProgressData, id: Int): ProgressData {
+    fun toggleMastered(progress: ProgressData, id: Int, now: Instant = Instant.now()): ProgressData {
         require(id > 0) { "无效词汇编号。" }
         val mastered = progress.masteredIDs.toMutableSet()
         val wrong = progress.wrongIDs.toMutableSet()
         val streaks = progress.correctStreak.toMutableMap()
+        val srs = progress.srs.toMutableMap()
         if (!mastered.remove(id)) {
             mastered += id
             wrong -= id
             streaks[id.toString()] = maxOf(streaks[id.toString()] ?: 0, 3)
+            srs[id.toString()] = SpacedRepetition.seededMastery(now)
         } else {
             streaks[id.toString()] = 0
+            srs -= id.toString()
         }
         return progress.copy(
             masteredIDs = mastered.toSet(),
             wrongIDs = wrong.toSet(),
             correctStreak = streaks.toMap(),
+            srs = srs.toMap(),
         )
     }
 
-    fun toggleWrong(progress: ProgressData, id: Int): ProgressData {
+    fun toggleWrong(progress: ProgressData, id: Int, now: Instant = Instant.now()): ProgressData {
         require(id > 0) { "无效词汇编号。" }
         val wrong = progress.wrongIDs.toMutableSet()
         val mastered = progress.masteredIDs.toMutableSet()
         val streaks = progress.correctStreak.toMutableMap()
+        val srs = progress.srs.toMutableMap()
         if (!wrong.remove(id)) {
             wrong += id
             mastered -= id
             streaks[id.toString()] = 0
+            // 手动加入错题按一次答错处理排期，避免仍按“已掌握”的长间隔。
+            srs[id.toString()] = SpacedRepetition.schedule(srs[id.toString()], false, now.toString())
         }
         return progress.copy(
             wrongIDs = wrong.toSet(),
             masteredIDs = mastered.toSet(),
             correctStreak = streaks.toMap(),
+            srs = srs.toMap(),
         )
     }
 
@@ -212,10 +279,15 @@ object VocabularyCore {
             .toList()
     }
 
-    fun summarizeProgress(terms: List<Term>, progress: ProgressData): ProgressSummary {
+    fun summarizeProgress(terms: List<Term>, progress: ProgressData, now: Instant = Instant.now()): ProgressSummary {
         val correct = progress.attempts.count { it.selectedOptionID == it.correctOptionID }
         val total = progress.attempts.size
+        val ids = terms.map { it.id.toString() }.toSet()
+        val nextDue = progress.srs.filterKeys { it in ids }.values
+            .map { SpacedRepetition.instant(it.due) }.filter { it.isAfter(now) }.minOrNull()
         return ProgressSummary(
+            dueCount = dueTerms(terms, progress, now).size,
+            nextDue = nextDue?.toString(),
             attemptedCount = progress.attempts.map { it.termID }.distinct().size,
             masteredCount = progress.masteredIDs.size,
             wrongCount = progress.wrongIDs.size,

@@ -56,7 +56,11 @@ android {
     }
     kotlin { jvmToolchain(17) }
     androidResources { noCompress += "mp3" }
-    packaging { resources.excludes += setOf("META-INF/AL2.0", "META-INF/LGPL2.1") }
+    packaging {
+        resources.excludes += setOf("META-INF/AL2.0", "META-INF/LGPL2.1")
+        // dex 在 APK 内压缩存放（minSdk ≥ 28 时 AGP 默认不压缩），以安装时解压换下载体积。
+        dex { useLegacyPackaging = true }
+    }
     testOptions {
         unitTests.isIncludeAndroidResources = true
         unitTests.all {
@@ -172,7 +176,8 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-process:2.9.4")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material3.adaptive:adaptive:1.2.0")
-    implementation("androidx.compose.material:material-icons-extended:1.7.8")
+    // 只依赖核心图标；扩展图标库里用到的 12 个已在 ui/AppIcons.kt 按原路径数据重建，整库约占 30 MB dex。
+    implementation("androidx.compose.material:material-icons-core:1.7.8")
     implementation("androidx.compose.ui:ui-tooling-preview")
     debugImplementation("androidx.compose.ui:ui-tooling")
     implementation("androidx.media3:media3-exoplayer:1.8.0")

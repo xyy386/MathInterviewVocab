@@ -24,6 +24,9 @@ const accents: { id: Accent; label: string }[] = [
 export function SettingsView({ settings, audio, audioInfo, onSave, onReset, error }: SettingsViewProps) {
   const [operationError, setOperationError] = useState('');
   const [resetting, setResetting] = useState(false);
+  const [transferring, setTransferring] = useState(false);
+  const [transferMessage, setTransferMessage] = useState('');
+  const [transferError, setTransferError] = useState('');
   const [displaySettings, setDisplaySettings] = useState(settings);
   const pendingSettings = useRef(settings);
   const confirmedSettings = useRef(settings);
@@ -73,6 +76,24 @@ export function SettingsView({ settings, audio, audioInfo, onSave, onReset, erro
       setOperationError(resetError instanceof Error ? resetError.message : '学习记录清空失败。');
     } finally {
       setResetting(false);
+    }
+  };
+
+  const transferProgress = async (action: 'export' | 'import') => {
+    if (transferring) return;
+    setTransferring(true);
+    setTransferMessage('');
+    setTransferError('');
+    try {
+      const result = action === 'export' ? await window.vocab.exportProgress() : await window.vocab.importProgress();
+      if (result.status === 'exported') setTransferMessage(`已导出到 ${result.path}`);
+      else if (result.status === 'imported') {
+        setTransferMessage(`已合并：新增 ${result.addedAttempts} 次作答，共 ${result.totalAttempts} 次。原记录已备份。`);
+      }
+    } catch (transferFailure) {
+      setTransferError(transferFailure instanceof Error ? transferFailure.message : '学习记录导入导出失败。');
+    } finally {
+      setTransferring(false);
     }
   };
 
@@ -157,6 +178,22 @@ export function SettingsView({ settings, audio, audioInfo, onSave, onReset, erro
             <span>学习与发音联网</span>
             <span className="settings-value">不需要</span>
           </div>
+          <div className="settings-row settings-transfer-row">
+            <span>换设备</span>
+            <span className="settings-transfer-actions">
+              <button type="button" className="secondary-button" disabled={transferring} onClick={() => void transferProgress('export')} data-testid="export-progress">
+                导出学习记录…
+              </button>
+              <button type="button" className="secondary-button" disabled={transferring} onClick={() => void transferProgress('import')} data-testid="import-progress">
+                导入并合并…
+              </button>
+            </span>
+          </div>
+          {(transferMessage || transferError) && (
+            <p className={transferError ? 'settings-error settings-transfer-status' : 'settings-footnote settings-transfer-status'} role="status">
+              {transferError || transferMessage}
+            </p>
+          )}
           <div className="settings-row settings-reset-row">
             <button type="button" className="danger-text-button" disabled={resetting} onClick={() => void resetProgress()} data-testid="request-reset">
               清空本机学习记录

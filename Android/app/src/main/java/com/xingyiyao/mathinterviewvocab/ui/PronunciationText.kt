@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -226,7 +225,7 @@ fun PronunciationPanel(
                     onClick = { onSpeak(term.speechText, null) },
                     modifier = Modifier.heightIn(min = 48.dp).bounceClick(),
                 ) {
-                    Icon(Icons.AutoMirrored.Outlined.VolumeUp, contentDescription = null)
+                    Icon(AppIcons.VolumeUp, contentDescription = null)
                     Text(" 朗读完整词组")
                 }
                 OutlinedButton(

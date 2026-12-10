@@ -97,12 +97,14 @@ final class ProgressStoreTests: XCTestCase {
             makeAttempt(termID: termID, isCorrect: true)
         )
         XCTAssertFalse(afterWrongReload.isWrong(termID))
-        XCTAssertTrue(afterWrongReload.isMastered(termID))
+        // 已掌握由间隔复习决定（复习间隔 ≥ 21 天），同一轮连对三次不会掌握。
+        XCTAssertFalse(afterWrongReload.isMastered(termID))
 
         let finalReload = ProgressStore(fileURL: fileURL)
         XCTAssertTrue(finalReload.isFavorite(termID))
         XCTAssertFalse(finalReload.isWrong(termID))
-        XCTAssertTrue(finalReload.isMastered(termID))
+        XCTAssertFalse(finalReload.isMastered(termID))
+        XCTAssertEqual(finalReload.srs, afterWrongReload.srs)
         XCTAssertEqual(finalReload.correctStreak[termID], 3)
         XCTAssertEqual(finalReload.attempts.count, 4)
         XCTAssertNil(finalReload.lastPersistenceError)

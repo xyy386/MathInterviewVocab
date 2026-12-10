@@ -25,9 +25,19 @@ struct QuizPoolBuilder: Sendable {
         wrongIDs: Set<Int>,
         favoriteIDs: Set<Int>,
         masteredIDs: Set<Int>,
-        includeMastered: Bool
+        includeMastered: Bool,
+        srs: [Int: SrsState] = [:],
+        now: Date = Date()
     ) -> [Term] {
-        var pool = switch scope {
+        if scope == .due {
+            // 到期复习：有排期且已到期，最逾期优先；忽略“包含已掌握”开关。
+            let due: [(term: Term, due: Date)] = terms.compactMap { term in
+                guard let state = srs[term.id], SpacedRepetition.isDue(state, at: now) else { return nil }
+                return (term, state.due)
+            }
+            return due.sorted { ($0.due, $0.term.id) < ($1.due, $1.term.id) }.map(\.term)
+        }
+        var pool: [Term] = switch scope {
         case .important:
             terms.filter(\.important)
         case .all:
@@ -38,6 +48,8 @@ struct QuizPoolBuilder: Sendable {
             terms.filter { wrongIDs.contains($0.id) }
         case .favorites:
             terms.filter { favoriteIDs.contains($0.id) }
+        case .due:
+            []
         }
 
         if !includeMastered {

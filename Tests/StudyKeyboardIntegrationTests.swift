@@ -407,10 +407,10 @@ private final class KeyboardWindowFixture {
         Self.pump()
         try captureIfRequested(name: "quiz-setup-bottom", widths: [container.bounds.width], height: container.bounds.height)
 
-        // 固定1000×680测试窗口中，经截图确认开始按钮中心位于(500,146.5)。
-        // 页面内容未铺满窗口，不能把内容底部padding误当成窗口底部间距。
+        // 固定1000×680测试窗口中，经截图确认开始按钮中心位于(500,83)。
+        // 练习范围增加“到期复习”后多出一行（原为146.5）；页面内容未铺满窗口，不能把内容底部padding误当成窗口底部间距。
         try #require(container.bounds.size == NSSize(width: 1000, height: 680))
-        let location = container.convert(NSPoint(x: 500, y: 146.5), to: nil)
+        let location = container.convert(NSPoint(x: 500, y: 83), to: nil)
         func mouseEvent(_ type: NSEvent.EventType) throws -> NSEvent {
             try #require(NSEvent.mouseEvent(
                 with: type, location: location, modifierFlags: [],

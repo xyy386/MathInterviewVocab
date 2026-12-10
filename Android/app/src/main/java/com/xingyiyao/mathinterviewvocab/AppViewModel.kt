@@ -1,6 +1,7 @@
 package com.xingyiyao.mathinterviewvocab
 
 import android.app.Application
+import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
@@ -14,6 +15,7 @@ import com.xingyiyao.mathinterviewvocab.core.VocabularyCore
 import com.xingyiyao.mathinterviewvocab.data.ProgressRepository
 import com.xingyiyao.mathinterviewvocab.data.TermLibrary
 import com.xingyiyao.mathinterviewvocab.data.UiPreferencesStore
+import java.io.IOException
 import java.time.Instant
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
@@ -356,6 +358,34 @@ class AppViewModel(
 
     fun setPreferences(preferences: QuizPreferences) = mutate { it.updatePreferences(preferences) }
 
+    /** 把学习记录写入用户通过系统文件选择器指定的文件（SAF，无需存储权限）。 */
+    fun exportProgress(uri: Uri) = mutate { store ->
+        val text = store.exportProgress()
+        withContext(Dispatchers.IO) {
+            getApplication<Application>().contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) }
+                ?: throw IOException("无法写入所选文件。")
+        }
+        mutableState.value = mutableState.value.copy(transferMessage = "学习记录已导出。可在另一台设备的设置中选择“导入并合并”。")
+    }
+
+    fun importProgress(uri: Uri) = mutate { store ->
+        val text = withContext(Dispatchers.IO) {
+            getApplication<Application>().contentResolver.openInputStream(uri)?.use { input ->
+                val bytes = input.readNBytesCompat(MAX_IMPORT_BYTES + 1)
+                if (bytes.size > MAX_IMPORT_BYTES) throw IOException("导入文件过大。")
+                bytes.toString(Charsets.UTF_8)
+            } ?: throw IOException("无法读取所选文件。")
+        }
+        val summary = store.importMerge(text)
+        mutableState.value = mutableState.value.copy(
+            transferMessage = "已合并：新增 ${summary.addedAttempts} 次作答，共 ${summary.totalAttempts} 次。合并前的记录已备份。",
+        )
+    }
+
+    fun dismissTransferMessage() {
+        mutableState.value = mutableState.value.copy(transferMessage = null)
+    }
+
     fun resetProgress() = mutate { store ->
         store.resetKeepingPreferences()
         stopSpeech()
@@ -385,8 +415,10 @@ class AppViewModel(
             updateScreen { it.copy(tab = "quiz", showSettings = false, pendingQuizPreferences = preferences) }
             return
         }
-        val pool = VocabularyCore.makePool(current.terms, preferences, current.progress)
-        val count = VocabularyCore.resolveQuestionCount(preferences.questionLength, pool.size)
+        val fullPool = VocabularyCore.makePool(current.terms, preferences, current.progress)
+        val count = VocabularyCore.resolveQuestionCount(preferences.questionLength, fullPool.size)
+        // 到期复习：先截取最逾期的词条，再交给出题打乱顺序。
+        val pool = if (preferences.scope == "due") fullPool.take(count) else fullPool
         val questions = VocabularyCore.makeQuestions(pool, current.terms, count, preferences.direction)
         if (questions.isEmpty()) return
         val practiceMode = current.screen.quizPracticeMode
@@ -517,7 +549,7 @@ class AppViewModel(
     private fun mutate(operation: suspend (ProgressRepository) -> Unit) {
         val store = repository ?: return
         if (state.value.busy || state.value.loading || state.value.loadError != null) return
-        mutableState.value = mutableState.value.copy(busy = true, operationError = null)
+        mutableState.value = mutableState.value.copy(busy = true, operationError = null, transferMessage = null)
         viewModelScope.launch {
             try { operation(store) }
             catch (failure: Exception) {
@@ -570,4 +602,18 @@ class AppViewModel(
         ScreenPersistence.restoreSavedAnswer(screen, progress, terms)
 
     override fun onCleared() { stopSpeech(); super.onCleared() }
+}
+
+private const val MAX_IMPORT_BYTES = 32 * 1024 * 1024
+
+/** InputStream.readNBytes 需要 API 33；minSdk 29 下自行限长读取。 */
+private fun java.io.InputStream.readNBytesCompat(limit: Int): ByteArray {
+    val output = java.io.ByteArrayOutputStream()
+    val buffer = ByteArray(64 * 1024)
+    while (output.size() < limit) {
+        val read = read(buffer, 0, minOf(buffer.size, limit - output.size()))
+        if (read < 0) break
+        output.write(buffer, 0, read)
+    }
+    return output.toByteArray()
 }

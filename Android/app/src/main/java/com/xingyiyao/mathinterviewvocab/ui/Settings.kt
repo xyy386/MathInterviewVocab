@@ -3,6 +3,8 @@ package com.xingyiyao.mathinterviewvocab.ui
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -55,6 +57,12 @@ fun SettingsScreen(
 ) {
     val activity = LocalContext.current.findActivity()
     var resetConfirm by remember { mutableStateOf(false) }
+    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) viewModel.exportProgress(uri)
+    }
+    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) viewModel.importProgress(uri)
+    }
     var showNotes by remember { mutableStateOf(false) }
     var accentRipple by remember { mutableIntStateOf(0) }
     var accentOrigin by remember { mutableIntStateOf(0) }
@@ -263,9 +271,26 @@ fun SettingsScreen(
         AcademicCard {
             Text("本地学习数据", style = MaterialTheme.typography.titleLarge, color = Academic.Ink)
             Text(
-                "收藏、错题、掌握状态和答题记录仅保存在本机。相同签名的覆盖更新会保留记录；卸载应用会删除本机数据。",
+                "收藏、错题、掌握状态和答题记录仅保存在本机。相同签名的覆盖更新会保留记录；卸载应用会删除本机数据。" +
+                    "换设备时可导出为 progress.json，再在另一台设备（含 macOS／Windows 版）导入合并，不经过任何服务器。",
                 color = Academic.Muted,
             )
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(
+                    onClick = {
+                        val date = java.time.LocalDate.now().toString().replace("-", "")
+                        exportLauncher.launch("MathInterviewVocab-progress-$date.json")
+                    },
+                    enabled = !state.busy,
+                    modifier = Modifier.heightIn(min = 48.dp).bounceClick(!state.busy),
+                ) { Text("导出学习记录") }
+                OutlinedButton(
+                    onClick = { importLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) },
+                    enabled = !state.busy,
+                    modifier = Modifier.heightIn(min = 48.dp).bounceClick(!state.busy),
+                ) { Text("导入并合并") }
+            }
+            state.transferMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Academic.Ink) }
             OutlinedButton(
                 onClick = { resetConfirm = true },
                 enabled = !state.busy,

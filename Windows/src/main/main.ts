@@ -125,7 +125,8 @@ async function initialize(): Promise<void> {
                 || !event.senderFrame?.url.startsWith('vocab://bundle/index.html')) {
                 throw new Error('不允许的窗口请求。');
             }
-            if (installing && ['vocab:favorite', 'vocab:preferences', 'vocab:answer', 'vocab:reset', 'vocab:settings'].includes(channel)) {
+            if (installing && ['vocab:favorite', 'vocab:preferences', 'vocab:answer', 'vocab:reset', 'vocab:settings',
+                'vocab:import-progress'].includes(channel)) {
                 throw new Error('正在安装更新，请等待应用重新启动。');
             }
             return callback(event, ...args);
@@ -211,6 +212,28 @@ async function initialize(): Promise<void> {
         else if (action === 'maximize' && window && window === mainWindow) {
             if (window.isMaximized()) window.unmaximize(); else window.maximize();
         } else if (action !== 'maximize') throw new Error('无效窗口操作。');
+    });
+    handle('vocab:export-progress', async event => {
+        const window = BrowserWindow.fromWebContents(event.sender);
+        if (!window) return { status: 'cancelled' };
+        const date = new Date().toISOString().slice(0, 10).replaceAll('-', '');
+        const result = await dialog.showSaveDialog(window, { title: '导出学习记录',
+            defaultPath: path.join(app.getPath('documents'), `MathInterviewVocab-progress-${date}.json`),
+            filters: [{ name: '学习记录', extensions: ['json'] }] });
+        if (result.canceled || !result.filePath) return { status: 'cancelled' };
+        repository.exportTo(result.filePath);
+        return { status: 'exported', path: result.filePath };
+    });
+    handle('vocab:import-progress', async event => {
+        const window = BrowserWindow.fromWebContents(event.sender);
+        if (!window) return { status: 'cancelled' };
+        const result = await dialog.showOpenDialog(window, { title: '导入并合并学习记录', properties: ['openFile'],
+            filters: [{ name: '学习记录', extensions: ['json'] }] });
+        const file = result.filePaths[0];
+        if (result.canceled || !file) return { status: 'cancelled' };
+        const merged = repository.importMerge(file);
+        broadcast({ progress: merged.progress, persistenceError: repository.error });
+        return { status: 'imported', addedAttempts: merged.addedAttempts, totalAttempts: merged.progress.attempts.length };
     });
     handle('vocab:confirm-reset', async event => {
         const window = BrowserWindow.fromWebContents(event.sender);

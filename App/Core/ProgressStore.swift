@@ -36,6 +36,7 @@ enum QuizScope: String, Codable, CaseIterable, Identifiable, Hashable, Sendable 
     case subject
     case mistakes
     case favorites
+    case due
 
     var id: String { rawValue }
 }
@@ -170,6 +171,8 @@ final class ProgressStore {
     private(set) var correctStreak: [Int: Int]
     private(set) var wrongIDs: Set<Int>
     private(set) var masteredIDs: Set<Int>
+    /// 间隔复习排期，见 docs/RULES-CONTRACT.md。
+    private(set) var srs: [Int: SrsState]
     private(set) var lastPersistenceError: String?
 
     var quizPreferences: QuizPreferences {
@@ -201,15 +204,17 @@ final class ProgressStore {
             correctStreak = payload.correctStreak
             wrongIDs = payload.wrongIDs
             masteredIDs = payload.masteredIDs
+            srs = payload.srs ?? [:]
             quizPreferences = payload.quizPreferences
             lastPersistenceError = nil
         } catch {
-            let payload = PersistedProgress()
+            let payload = ProgressSnapshot()
             attempts = payload.attempts
             favoriteIDs = payload.favoriteIDs
             correctStreak = payload.correctStreak
             wrongIDs = payload.wrongIDs
             masteredIDs = payload.masteredIDs
+            srs = [:]
             quizPreferences = payload.quizPreferences
             lastPersistenceError = error.localizedDescription
         }
@@ -277,28 +282,89 @@ final class ProgressStore {
     }
 
     func recordAttempt(_ attempt: QuizAttempt) {
-        attempts.append(attempt)
-
-        if attempt.isCorrect {
-            let previousStreak = correctStreak[attempt.termID] ?? 0
-            let newStreak = previousStreak == Int.max
-                ? Int.max
-                : previousStreak + 1
-            correctStreak[attempt.termID] = newStreak
-
-            if newStreak >= 2 {
-                wrongIDs.remove(attempt.termID)
-            }
-            if newStreak >= 3 {
-                masteredIDs.insert(attempt.termID)
-            }
-        } else {
-            correctStreak[attempt.termID] = 0
-            wrongIDs.insert(attempt.termID)
-            masteredIDs.remove(attempt.termID)
-        }
-
+        var snapshot = self.snapshot
+        snapshot.apply(attempt)
+        restore(snapshot)
         persist()
+    }
+
+    /// 有排期且已到期的词条编号，最逾期优先，同时刻按编号。
+    func dueTermIDs(at date: Date = Date()) -> [Int] {
+        srs.filter { SpacedRepetition.isDue($0.value, at: date) }
+            .sorted { ($0.value.due, $0.key) < ($1.value.due, $1.key) }
+            .map(\.key)
+    }
+
+    /// 下一个尚未到期的复习时刻。
+    func nextDueDate(after date: Date = Date()) -> Date? {
+        srs.values.map(\.due).filter { $0 > date }.min()
+    }
+
+    /// 导出当前学习记录（与 progress.json 同一格式）。
+    func exportData() throws -> Data {
+        try Self.encoder.encode(snapshot)
+    }
+
+    struct ImportSummary: Equatable {
+        let addedAttempts: Int
+        let totalAttempts: Int
+        let backupURL: URL?
+    }
+
+    /// 校验并合并另一台设备导出的学习记录；写入前先备份本机文件。
+    @discardableResult
+    func importMerging(_ data: Data, validTermIDs: Set<Int>, now: Date = Date()) throws -> ImportSummary {
+        let imported: ProgressSnapshot
+        do {
+            imported = try Self.decode(data, now: now)
+            try imported.validate(termIDs: validTermIDs)
+        } catch let error as ProgressImportError {
+            throw error
+        } catch {
+            throw ProgressImportError.invalid(error.localizedDescription)
+        }
+        let (merged, added) = ProgressSnapshot.merge(local: snapshot, imported: imported)
+        var backupURL: URL?
+        if fileManager.fileExists(atPath: fileURL.path) {
+            let backup = fileURL.deletingLastPathComponent()
+                .appendingPathComponent("\(fileURL.lastPathComponent).backup-\(Int(now.timeIntervalSince1970 * 1000))-\(UUID().uuidString.prefix(8))")
+            try fileManager.copyItem(at: fileURL, to: backup)
+            backupURL = backup
+        }
+        let previous = snapshot
+        restore(merged)
+        do {
+            try save()
+        } catch {
+            restore(previous)
+            lastPersistenceError = error.localizedDescription
+            throw error
+        }
+        return ImportSummary(addedAttempts: added, totalAttempts: merged.attempts.count, backupURL: backupURL)
+    }
+
+    private var snapshot: ProgressSnapshot {
+        ProgressSnapshot(
+            attempts: attempts,
+            favoriteIDs: favoriteIDs,
+            correctStreak: correctStreak,
+            wrongIDs: wrongIDs,
+            masteredIDs: masteredIDs,
+            quizPreferences: quizPreferences,
+            srs: srs
+        )
+    }
+
+    private func restore(_ value: ProgressSnapshot) {
+        attempts = value.attempts
+        favoriteIDs = value.favoriteIDs
+        correctStreak = value.correctStreak
+        wrongIDs = value.wrongIDs
+        masteredIDs = value.masteredIDs
+        srs = value.srs ?? [:]
+        if quizPreferences != value.quizPreferences {
+            quizPreferences = value.quizPreferences
+        }
     }
 
     func reset(keepingPreferences: Bool = false) {
@@ -307,6 +373,7 @@ final class ProgressStore {
         correctStreak.removeAll()
         wrongIDs.removeAll()
         masteredIDs.removeAll()
+        srs.removeAll()
 
         if keepingPreferences {
             persist()
@@ -315,18 +382,16 @@ final class ProgressStore {
         }
     }
 
-    func save() throws {
-        let payload = PersistedProgress(
-            attempts: attempts,
-            favoriteIDs: favoriteIDs,
-            correctStreak: correctStreak,
-            wrongIDs: wrongIDs,
-            masteredIDs: masteredIDs,
-            quizPreferences: quizPreferences
-        )
+    private static var encoder: JSONEncoder {
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        return encoder
+    }
+
+    func save() throws {
+        let payload = snapshot
+        let encoder = Self.encoder
 
         let parentDirectory = fileURL.deletingLastPathComponent()
         try fileManager.createDirectory(
@@ -368,25 +433,36 @@ final class ProgressStore {
     private static func load(
         from fileURL: URL,
         using fileManager: FileManager
-    ) throws -> PersistedProgress {
+    ) throws -> ProgressSnapshot {
         guard fileManager.fileExists(atPath: fileURL.path) else {
-            return PersistedProgress()
+            return ProgressSnapshot(srs: [:])
         }
 
-        let data = try Data(contentsOf: fileURL)
+        return try decode(Data(contentsOf: fileURL), now: Date())
+    }
+
+    /// 解码学习记录；接受带小数秒的时间，没有排期字段的旧文件按契约迁移。
+    nonisolated static func decode(_ data: Data, now: Date) throws -> ProgressSnapshot {
         let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
-        return try decoder.decode(PersistedProgress.self, from: data)
+        decoder.dateDecodingStrategy = FlexibleISO8601.decodingStrategy
+        var snapshot = try decoder.decode(ProgressSnapshot.self, from: data)
+        if snapshot.srs == nil {
+            snapshot.srs = ProgressSnapshot.migrateLegacyMastery(attempts: snapshot.attempts, masteredIDs: snapshot.masteredIDs, now: now)
+        }
+        return snapshot
     }
 }
 
-private struct PersistedProgress: Codable {
+/// progress.json 的完整内容；三端字段一致。
+struct ProgressSnapshot: Codable, Equatable {
     var attempts: [QuizAttempt]
     var favoriteIDs: Set<Int>
     var correctStreak: [Int: Int]
     var wrongIDs: Set<Int>
     var masteredIDs: Set<Int>
     var quizPreferences: QuizPreferences
+    /// nil 表示旧文件没有排期字段，解码后会按契约补齐。
+    var srs: [Int: SrsState]?
 
     init(
         attempts: [QuizAttempt] = [],
@@ -394,7 +470,8 @@ private struct PersistedProgress: Codable {
         correctStreak: [Int: Int] = [:],
         wrongIDs: Set<Int> = [],
         masteredIDs: Set<Int> = [],
-        quizPreferences: QuizPreferences = QuizPreferences()
+        quizPreferences: QuizPreferences = QuizPreferences(),
+        srs: [Int: SrsState]? = nil
     ) {
         self.attempts = attempts
         self.favoriteIDs = favoriteIDs
@@ -402,6 +479,7 @@ private struct PersistedProgress: Codable {
         self.wrongIDs = wrongIDs
         self.masteredIDs = masteredIDs
         self.quizPreferences = quizPreferences
+        self.srs = srs
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -411,6 +489,7 @@ private struct PersistedProgress: Codable {
         case wrongIDs
         case masteredIDs
         case quizPreferences
+        case srs
     }
 
     init(from decoder: Decoder) throws {
@@ -440,5 +519,108 @@ private struct PersistedProgress: Codable {
             QuizPreferences.self,
             forKey: .quizPreferences
         ) ?? QuizPreferences()
+        srs = try container.decodeIfPresent(
+            [Int: SrsState].self,
+            forKey: .srs
+        )
+    }
+
+    /// 记录一次作答：错题本按连续答对数，已掌握按复习间隔。
+    mutating func apply(_ attempt: QuizAttempt) {
+        attempts.append(attempt)
+        let termID = attempt.termID
+        if attempt.isCorrect {
+            let previous = correctStreak[termID] ?? 0
+            let streak = previous == Int.max ? Int.max : previous + 1
+            correctStreak[termID] = streak
+            if streak >= 2 { wrongIDs.remove(termID) }
+        } else {
+            correctStreak[termID] = 0
+            wrongIDs.insert(termID)
+        }
+        var schedules = srs ?? [:]
+        let schedule = SpacedRepetition.schedule(schedules[termID], correct: attempt.isCorrect, at: attempt.answeredAt)
+        schedules[termID] = schedule
+        srs = schedules
+        if SpacedRepetition.isMastered(schedule) {
+            masteredIDs.insert(termID)
+        } else {
+            masteredIDs.remove(termID)
+        }
+    }
+
+    static func migrateLegacyMastery(attempts: [QuizAttempt], masteredIDs: Set<Int>, now: Date) -> [Int: SrsState] {
+        Dictionary(uniqueKeysWithValues: masteredIDs.map { id in
+            (id, SpacedRepetition.seededMastery(from: lastAnsweredAt(attempts, id) ?? now))
+        })
+    }
+
+    private static func lastAnsweredAt(_ attempts: [QuizAttempt], _ termID: Int) -> Date? {
+        attempts.filter { $0.termID == termID }.map(\.answeredAt).max()
+    }
+
+    func validate(termIDs: Set<Int>) throws {
+        var seen = Set<UUID>()
+        for attempt in attempts {
+            guard attempt.correctOptionID == attempt.termID else {
+                throw ProgressImportError.invalid("正确答案编号与题目不一致。")
+            }
+            guard seen.insert(attempt.id).inserted else { throw ProgressImportError.invalid("答题记录编号重复。") }
+        }
+        let referenced = Set(attempts.flatMap { [$0.termID, $0.selectedOptionID, $0.correctOptionID] })
+            .union(favoriteIDs).union(wrongIDs).union(masteredIDs)
+            .union(correctStreak.keys).union((srs ?? [:]).keys)
+        guard referenced.isSubset(of: termIDs) else {
+            throw ProgressImportError.invalid("记录包含词库中不存在的编号。")
+        }
+        guard correctStreak.values.allSatisfy({ $0 >= 0 }) else { throw ProgressImportError.invalid("无效连续答对计数。") }
+        try (srs ?? [:]).values.forEach(SpacedRepetition.validate)
+    }
+
+    /// 导入合并：作答取并集，每个词条跟随最后作答更晚的一方；规则见 docs/RULES-CONTRACT.md。
+    static func merge(local: ProgressSnapshot, imported: ProgressSnapshot) -> (ProgressSnapshot, Int) {
+        var seen = Set(local.attempts.map(\.id))
+        let added = imported.attempts.filter { seen.insert($0.id).inserted }
+        let attempts = (local.attempts + added).sorted {
+            ($0.answeredAt, $0.id.uuidString.lowercased()) < ($1.answeredAt, $1.id.uuidString.lowercased())
+        }
+        let localSrs = local.srs ?? [:], importedSrs = imported.srs ?? [:]
+        func keys(_ value: ProgressSnapshot, _ srs: [Int: SrsState]) -> Set<Int> {
+            Set(value.attempts.map(\.termID)).union(value.wrongIDs).union(value.masteredIDs)
+                .union(value.correctStreak.keys).union(srs.keys)
+        }
+        var result = ProgressSnapshot(
+            attempts: attempts,
+            favoriteIDs: local.favoriteIDs.union(imported.favoriteIDs),
+            quizPreferences: local.quizPreferences,
+            srs: [:]
+        )
+        var schedules: [Int: SrsState] = [:]
+        for id in keys(local, localSrs).union(keys(imported, importedSrs)) {
+            let localLast = lastAnsweredAt(local.attempts, id)
+            let importedLast = lastAnsweredAt(imported.attempts, id)
+            if localLast == nil, importedLast == nil {
+                if let streak = [local.correctStreak[id], imported.correctStreak[id]].compactMap({ $0 }).max() {
+                    result.correctStreak[id] = streak
+                }
+                if local.wrongIDs.contains(id) || imported.wrongIDs.contains(id) { result.wrongIDs.insert(id) }
+                if local.masteredIDs.contains(id) || imported.masteredIDs.contains(id) { result.masteredIDs.insert(id) }
+                schedules[id] = localSrs[id] ?? importedSrs[id]
+                continue
+            }
+            let importedWins: Bool = if let importedLast {
+                localLast.map { importedLast > $0 } ?? true
+            } else {
+                false
+            }
+            let winner = importedWins ? imported : local
+            let winnerSrs = importedWins ? importedSrs : localSrs
+            result.correctStreak[id] = winner.correctStreak[id]
+            if winner.wrongIDs.contains(id) { result.wrongIDs.insert(id) }
+            if winner.masteredIDs.contains(id) { result.masteredIDs.insert(id) }
+            schedules[id] = winnerSrs[id]
+        }
+        result.srs = schedules
+        return (result, added.count)
     }
 }

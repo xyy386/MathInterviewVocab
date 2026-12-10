@@ -125,9 +125,9 @@ test('quiz setup matches the Mac heading and its three setting cards', () => {
 
 test('quiz setup keeps exact direction, scope and question-length choices', () => {
     assertOrder(quizHTML, ['中文 → 英文', '英文 → 中文', '双向混合']);
-    assertOrder(quizHTML, ['重点词汇', '全部词汇', '指定科目', '错题复习', '我的收藏']);
+    assertOrder(quizHTML, ['重点词汇', '全部词汇', '指定科目', '错题复习', '我的收藏', '到期复习']);
     assertOrder(quizHTML, ['10 题', '20 题', '50 题', '全部', '包含已经掌握的词汇']);
-    assert.equal(count(quizHTML, /class="scope-option/g), 5);
+    assert.equal(count(quizHTML, /class="scope-option/g), 6);
     assert.match(quizHTML, /130 个词/);
     assert.match(quizHTML, /326 个词/);
     assert.doesNotMatch(quizHTML, /data-testid="quiz-subject"/);
@@ -172,8 +172,8 @@ test('summary-source contract retains the Mac zero-answer and 90/70 percent resu
 });
 
 test('progress title, labels and card order match the Mac dashboard', () => {
-    assertOrder(progressHTML, ['<h1>学习记录</h1>', '记录只保存在当前设备，不需要账号或网络。', 'progress-metrics', '已检测词汇', '已掌握', '待复习', '总正确率', '总体掌握度', '分科学习进度', '当前没有待复习词汇']);
-    assert.equal(count(progressHTML, /class="academic-card\s+progress-metric"/g), 4);
+    assertOrder(progressHTML, ['<h1>学习记录</h1>', '记录只保存在当前设备，不需要账号或网络。', 'progress-metrics', '已检测词汇', '已掌握', '到期复习', '错题', '总正确率', '总体掌握度', '分科学习进度', '当前没有待复习词汇']);
+    assert.equal(count(progressHTML, /class="academic-card\s+progress-metric"/g), 5);
     assert.equal(count(progressHTML, /class="subject-progress-row"/g), 5);
     assert.doesNotMatch(progressHTML, /LEARNING RECORD|OVERALL MASTERY|把每次练习变成下一步|答题正确率|整体掌握度|达到连续答对标准|共 0 次作答/);
 });

@@ -66,6 +66,8 @@ data class AppUiState(
     val loading: Boolean = true,
     val loadError: String? = null,
     val operationError: String? = null,
+    /** 导出／导入学习记录后的结果提示。 */
+    val transferMessage: String? = null,
     val undoBanner: UndoBanner? = null,
     val busy: Boolean = false,
     val terms: List<Term> = emptyList(),

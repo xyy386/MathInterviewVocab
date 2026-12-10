@@ -38,6 +38,7 @@ const paths: Record<string, ReactNode> = {
   globe: <><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></>,
   halfcircle: <><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></>,
   dashedcircle: <circle cx="12" cy="12" r="9" strokeDasharray="2 3"/>,
+  clock: <><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></>,
   function: <><path d="M15 4c-4-2-5 2-6 8L7 21c-.5 2-3 2-4 1M5 9h10M16 8l5 8M21 8l-5 8"/></>,
 };
 const aliases: Record<string, string> = {

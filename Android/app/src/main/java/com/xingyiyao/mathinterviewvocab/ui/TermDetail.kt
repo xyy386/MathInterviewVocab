@@ -17,10 +17,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
-import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Star
-import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -124,7 +122,7 @@ fun TermDetail(term: Term, state: AppUiState, viewModel: AppViewModel) {
                 enabled = !state.busy,
                 modifier = Modifier.heightIn(min = 48.dp).bounceClick(!state.busy),
             ) {
-                Icon(if (isFavorite) Icons.Outlined.Star else Icons.Outlined.StarBorder, null)
+                Icon(if (isFavorite) Icons.Outlined.Star else AppIcons.StarBorder, null)
                 Text(if (isFavorite) " 取消收藏" else " 收藏词汇")
             }
         }
@@ -270,7 +268,7 @@ internal fun RelatedTermCard(
                 modifier = Modifier.size(36.dp),
             ) {
                 Icon(
-                    Icons.AutoMirrored.Outlined.VolumeUp,
+                    AppIcons.VolumeUp,
                     contentDescription = "朗读 ${rel.english}",
                     tint = Academic.Blue,
                     modifier = Modifier.size(18.dp),

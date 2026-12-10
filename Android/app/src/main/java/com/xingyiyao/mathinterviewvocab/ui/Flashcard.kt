@@ -15,12 +15,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Star
-import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -136,7 +134,7 @@ internal fun FlashcardQuestionCard(
                             modifier = Modifier.heightIn(min = 40.dp),
                         ) {
                             Icon(
-                                if (isFavorite) Icons.Outlined.Star else Icons.Outlined.StarBorder,
+                                if (isFavorite) Icons.Outlined.Star else AppIcons.StarBorder,
                                 contentDescription = null,
                                 tint = if (isFavorite) Academic.Blue else Academic.Muted,
                             )
@@ -180,14 +178,14 @@ internal fun FlashcardQuestionCard(
                             onClick = { onSpeak("en-US") },
                             modifier = Modifier.heightIn(min = 44.dp),
                         ) {
-                            Icon(Icons.AutoMirrored.Outlined.VolumeUp, contentDescription = null)
+                            Icon(AppIcons.VolumeUp, contentDescription = null)
                             Text(" 美式发音")
                         }
                         OutlinedButton(
                             onClick = { onSpeak("en-GB") },
                             modifier = Modifier.heightIn(min = 44.dp),
                         ) {
-                            Icon(Icons.AutoMirrored.Outlined.VolumeUp, contentDescription = null)
+                            Icon(AppIcons.VolumeUp, contentDescription = null)
                             Text(" 英式发音")
                         }
                     }

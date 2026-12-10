@@ -1,7 +1,9 @@
 import { mathSearchText } from './math-source.mjs';
+import { isDue, isMasteredSchedule, scheduleAnswer, seededMastery, validateSrsState, type SrsState } from './srs';
+export type { SrsState } from './srs';
 export type Accent = 'en-US' | 'en-GB';
 export type QuizDirection = 'zhToEn' | 'enToZh' | 'mixed';
-export type QuizScope = 'important' | 'all' | 'subject' | 'mistakes' | 'favorites';
+export type QuizScope = 'important' | 'all' | 'subject' | 'mistakes' | 'favorites' | 'due';
 export type QuizLength = 'ten' | 'twenty' | 'fifty' | 'all';
 export interface SpeechSettings { accent: Accent; speed: number }
 export interface Term {
@@ -20,6 +22,8 @@ export interface QuizAttempt {
 export interface ProgressData {
     attempts: QuizAttempt[]; favoriteIDs: number[]; correctStreak: Record<string, number>;
     wrongIDs: number[]; masteredIDs: number[]; quizPreferences: QuizPreferences;
+    /** 间隔复习排期，键为词条编号。 */
+    srs: Record<string, SrsState>;
 }
 export interface QuizQuestion {
     id: string; term: Term; direction: 'zhToEn' | 'enToZh'; options: Term[]; correctOptionID: number;
@@ -34,7 +38,7 @@ export function defaultPreferences(): QuizPreferences {
     return { direction: 'mixed', scope: 'important', questionLength: 'twenty', selectedSubjectID: 'analysis', includeMastered: true };
 }
 export function defaultProgress(): ProgressData {
-    return { attempts: [], favoriteIDs: [], correctStreak: {}, wrongIDs: [], masteredIDs: [], quizPreferences: defaultPreferences() };
+    return { attempts: [], favoriteIDs: [], correctStreak: {}, wrongIDs: [], masteredIDs: [], quizPreferences: defaultPreferences(), srs: {} };
 }
 function object(input: unknown): Record<string, unknown> {
     if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('数据必须是 JSON 对象。');
@@ -80,7 +84,7 @@ export function validatePreferences(input: unknown): QuizPreferences {
     const fallbackLength: QuizLength = value.questionCount === 10 ? 'ten' : value.questionCount === 50 ? 'fifty' : value.questionCount === 326 ? 'all' : 'twenty';
     return {
         direction: enumValue(value.direction, ['zhToEn', 'enToZh', 'mixed'], defaults.direction),
-        scope: enumValue(value.scope, ['important', 'all', 'subject', 'mistakes', 'favorites'], fallbackScope),
+        scope: enumValue(value.scope, ['important', 'all', 'subject', 'mistakes', 'favorites', 'due'], fallbackScope),
         questionLength: enumValue(value.questionLength, ['ten', 'twenty', 'fifty', 'all'], fallbackLength),
         selectedSubjectID, includeMastered: boolean(value.includeMastered, defaults.includeMastered),
     };
@@ -91,7 +95,7 @@ export function validateSettings(input: unknown): SpeechSettings {
     if (typeof speed !== 'number' || ![0.75, 1, 1.25].includes(speed)) throw new Error('无效语速。');
     return { accent: enumValue(value.accent ?? value.voiceLocale, ['en-US', 'en-GB'], 'en-US'), speed };
 }
-export function decodeProgress(input: unknown): ProgressData {
+export function decodeProgress(input: unknown, now: Date = new Date()): ProgressData {
     const value = object(input);
     if (value.attempts !== undefined && !Array.isArray(value.attempts)) throw new Error('答题历史必须为数组。');
     const attempts = ((value.attempts ?? []) as unknown[]).map(inputAttempt => {
@@ -116,8 +120,32 @@ export function decodeProgress(input: unknown): ProgressData {
             correctStreak[key] = count;
         }
     }
+    const masteredIDs = ids(value.masteredIDs);
+    let srs: Record<string, SrsState> = {};
+    if (value.srs !== undefined) {
+        for (const [key, state] of Object.entries(object(value.srs))) {
+            if (!/^[1-9]\d*$/.test(key)) throw new Error('无效复习排期编号。');
+            srs[key] = validateSrsState(state);
+        }
+    } else {
+        srs = migrateLegacyMastery(attempts, masteredIDs, now);
+    }
     return { attempts, correctStreak, favoriteIDs: ids(value.favoriteIDs), wrongIDs: ids(value.wrongIDs),
-        masteredIDs: ids(value.masteredIDs), quizPreferences: value.quizPreferences === undefined ? defaultPreferences() : validatePreferences(value.quizPreferences) };
+        masteredIDs, quizPreferences: value.quizPreferences === undefined ? defaultPreferences() : validatePreferences(value.quizPreferences), srs };
+}
+/** 旧文件没有排期：已掌握词条从最后作答时刻（没有则 now）起排 21 天。 */
+function migrateLegacyMastery(attempts: QuizAttempt[], masteredIDs: number[], now: Date): Record<string, SrsState> {
+    const srs: Record<string, SrsState> = {};
+    for (const id of masteredIDs) {
+        const last = lastAnsweredAt(attempts, id);
+        srs[id] = seededMastery(last === undefined ? now.toISOString() : new Date(last).toISOString());
+    }
+    return srs;
+}
+function lastAnsweredAt(attempts: QuizAttempt[], termID: number): number | undefined {
+    let last: number | undefined;
+    for (const a of attempts) if (a.termID === termID) { const t = Date.parse(a.answeredAt); if (last === undefined || t > last) last = t; }
+    return last;
 }
 
 export function filterTerms(terms: Term[], filters: TermFilters, progress: ProgressData): Term[] {
@@ -130,7 +158,14 @@ export function filterTerms(terms: Term[], filters: TermFilters, progress: Progr
         && (!query || [term.chinese, term.english, term.definition].some(text => text.toLocaleLowerCase().includes(query)
             || (mathQuery.length > 0 && mathSearchText(text).includes(mathQuery)))));
 }
-export function makePool(terms: Term[], preferences: QuizPreferences, progress: ProgressData): Term[] {
+/** 有排期且已到期的词条，最逾期优先，同时刻按编号。 */
+export function dueTerms(terms: Term[], progress: ProgressData, now: Date = new Date()): Term[] {
+    const time = now.getTime();
+    return terms.filter(term => { const s = progress.srs[term.id]; return !!s && isDue(s, time); })
+        .sort((a, b) => Date.parse(progress.srs[a.id].due) - Date.parse(progress.srs[b.id].due) || a.id - b.id);
+}
+export function makePool(terms: Term[], preferences: QuizPreferences, progress: ProgressData, now: Date = new Date()): Term[] {
+    if (preferences.scope === 'due') return dueTerms(terms, progress, now);
     return terms.filter(term => {
         const scopeMatch = preferences.scope === 'all' || (preferences.scope === 'important' && term.important)
             || (preferences.scope === 'subject' && term.subjectID === preferences.selectedSubjectID)
@@ -184,11 +219,49 @@ export function makeQuestions(pool: Term[], allTerms: Term[], count: number, req
 export function recordAttempt(progress: ProgressData, attempt: QuizAttempt): ProgressData {
     const correct = attempt.selectedOptionID === attempt.correctOptionID;
     const streak = correct ? Math.min(Number.MAX_SAFE_INTEGER, (progress.correctStreak[attempt.termID] ?? 0) + 1) : 0;
+    const schedule = scheduleAnswer(progress.srs[attempt.termID], correct, attempt.answeredAt);
     const wrongIDs = new Set(progress.wrongIDs), masteredIDs = new Set(progress.masteredIDs);
-    if (!correct) { wrongIDs.add(attempt.termID); masteredIDs.delete(attempt.termID); }
-    else { if (streak >= 2) wrongIDs.delete(attempt.termID); if (streak >= 3) masteredIDs.add(attempt.termID); }
+    if (!correct) wrongIDs.add(attempt.termID);
+    else if (streak >= 2) wrongIDs.delete(attempt.termID);
+    if (isMasteredSchedule(schedule)) masteredIDs.add(attempt.termID); else masteredIDs.delete(attempt.termID);
     return { ...progress, attempts: [...progress.attempts, attempt], correctStreak: { ...progress.correctStreak, [attempt.termID]: streak },
-        wrongIDs: [...wrongIDs], masteredIDs: [...masteredIDs] };
+        wrongIDs: [...wrongIDs], masteredIDs: [...masteredIDs], srs: { ...progress.srs, [attempt.termID]: schedule } };
+}
+export interface MergeResult { progress: ProgressData; addedAttempts: number }
+/** 导入合并：作答取并集，每个词条跟随最后作答更晚的一方；规则见 docs/RULES-CONTRACT.md。 */
+export function mergeProgress(local: ProgressData, imported: ProgressData): MergeResult {
+    const seen = new Set(local.attempts.map(a => a.id.toLowerCase()));
+    const added = imported.attempts.filter(a => { const key = a.id.toLowerCase(); if (seen.has(key)) return false; seen.add(key); return true; });
+    const attempts = [...local.attempts, ...added].sort((a, b) => Date.parse(a.answeredAt) - Date.parse(b.answeredAt)
+        || (a.id.toLowerCase() < b.id.toLowerCase() ? -1 : a.id.toLowerCase() > b.id.toLowerCase() ? 1 : 0));
+    const termIDs = new Set<number>([
+        ...local.attempts.map(a => a.termID), ...imported.attempts.map(a => a.termID),
+        ...local.wrongIDs, ...imported.wrongIDs, ...local.masteredIDs, ...imported.masteredIDs,
+        ...Object.keys(local.correctStreak).map(Number), ...Object.keys(imported.correctStreak).map(Number),
+        ...Object.keys(local.srs).map(Number), ...Object.keys(imported.srs).map(Number),
+    ]);
+    const correctStreak: Record<string, number> = {}, srs: Record<string, SrsState> = {};
+    const wrongIDs: number[] = [], masteredIDs: number[] = [];
+    for (const id of [...termIDs].sort((a, b) => a - b)) {
+        const localLast = lastAnsweredAt(local.attempts, id), importedLast = lastAnsweredAt(imported.attempts, id);
+        if (localLast === undefined && importedLast === undefined) {
+            const streaks = [local.correctStreak[id], imported.correctStreak[id]].filter((v): v is number => v !== undefined);
+            if (streaks.length) correctStreak[id] = Math.max(...streaks);
+            if (local.wrongIDs.includes(id) || imported.wrongIDs.includes(id)) wrongIDs.push(id);
+            if (local.masteredIDs.includes(id) || imported.masteredIDs.includes(id)) masteredIDs.push(id);
+            const state = local.srs[id] ?? imported.srs[id];
+            if (state) srs[id] = state;
+            continue;
+        }
+        const winner = importedLast !== undefined && (localLast === undefined || importedLast > localLast) ? imported : local;
+        if (winner.correctStreak[id] !== undefined) correctStreak[id] = winner.correctStreak[id];
+        if (winner.wrongIDs.includes(id)) wrongIDs.push(id);
+        if (winner.masteredIDs.includes(id)) masteredIDs.push(id);
+        if (winner.srs[id]) srs[id] = winner.srs[id];
+    }
+    const favoriteIDs = [...new Set([...local.favoriteIDs, ...imported.favoriteIDs])].sort((a, b) => a - b);
+    return { progress: { attempts, favoriteIDs, correctStreak, wrongIDs, masteredIDs, quizPreferences: local.quizPreferences, srs },
+        addedAttempts: added.length };
 }
 export function toggleFavorite(progress: ProgressData, id: number): ProgressData {
     const favorites = new Set(progress.favoriteIDs);
@@ -201,9 +274,13 @@ export function subjectsFromTerms(terms: Term[]): SubjectSummary[] {
         return { id, name: first?.subjectName ?? id, englishName: first?.subjectNameEn ?? id, count: matching.length };
     }).filter(subject => subject.count > 0);
 }
-export function summarizeProgress(terms: Term[], progress: ProgressData) {
+export function summarizeProgress(terms: Term[], progress: ProgressData, now: Date = new Date()) {
+    const due = dueTerms(terms, progress, now);
+    const upcoming = terms.map(t => progress.srs[t.id]?.due).filter((d): d is string => !!d && Date.parse(d) > now.getTime())
+        .sort((a, b) => Date.parse(a) - Date.parse(b));
     const correctAttemptCount = progress.attempts.filter(a => a.selectedOptionID === a.correctOptionID).length;
-    return { attemptedCount: new Set(progress.attempts.map(a => a.termID)).size, masteredCount: progress.masteredIDs.length,
+    return { dueCount: due.length, nextDue: upcoming[0] ?? null,
+        attemptedCount: new Set(progress.attempts.map(a => a.termID)).size, masteredCount: progress.masteredIDs.length,
         wrongCount: progress.wrongIDs.length, correctAttemptCount, totalAttemptCount: progress.attempts.length,
         accuracyPercentage: progress.attempts.length ? Math.round(correctAttemptCount / progress.attempts.length * 100) : 0,
         overallMastery: terms.length ? progress.masteredIDs.length / terms.length : 0,
