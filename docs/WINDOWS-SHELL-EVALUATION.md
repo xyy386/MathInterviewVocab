@@ -7,17 +7,17 @@
 | 组成 | 大小 | 说明 |
 | --- | ---: | --- |
 | 应用自身（`.out/app`：界面、词库、公式、音频） | 约 54 MB（解压） | 其中 2328 段 MP3 约 51 MB，已是压缩格式，再压基本无收益 |
-| Electron／Chromium 运行时 | 约 300 MB（解压） | `electron.exe`、`ffmpeg.dll`、ICU 数据、V8 快照、GPU 组件、56 个语言包等 |
+| Electron／Chromium 运行时 | 约 300 MB（解压） | `electron.exe`、`ffmpeg.dll`、ICU 数据、V8 快照、GPU 组件、55 个语言包等 |
 | 成品 | Setup 155 MB · 便携 ZIP 207 MB | 字节数见 [版本归档](VERSION-ARCHIVE.md) |
 
 按上表估算，Setup 里约 100 MB、ZIP 里约 150 MB 来自运行时本身。音频和三端共用，不属于外壳问题。
 
 ## 2. 已经做的短期优化
 
-- **只保留 `zh-CN.pak`、`en-US.pak`**（`Windows/scripts/prune-locales.mjs`，由 `package-windows.mjs` 在生成 ZIP 和 Setup 之前调用）。界面只有中文，en-US 是 Chromium 在其他系统语言下的兜底。删掉的 54 个语言包解压约 50 MB、压缩约 13 MB。缺少任一保留语言包时打包会失败，清理后的语言包清单写入打包报告。
+- **只保留 `zh-CN.pak`、`en-US.pak`**（`Windows/scripts/prune-locales.mjs`，由 `package-windows.mjs` 在生成 ZIP 和 Setup 之前调用）。界面只有中文，en-US 是 Chromium 在其他系统语言下的兜底。删掉的 53 个语言包解压约 50 MB。缺少任一保留语言包时打包会失败，清理后的语言包清单写入打包报告。
 - **下载页标注体积**：README、`Windows/README.md` 的下载链接旁都写了大小，并说明 Windows 包大是因为自带运行时。
 
-预期效果：Setup 约 142 MB，ZIP 约 194 MB。真实数字要等下次在 Windows runner 上打包后写入版本归档。
+实测效果（1.6.0）：Setup 从 155.1 MB 降到 147.3 MB，便携 ZIP 从 206.8 MB 降到 194.0 MB。
 
 不做的事：
 

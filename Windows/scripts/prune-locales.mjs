@@ -1,7 +1,7 @@
 import { readdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 
-// 界面只有中文；en-US 作为 Chromium 在其他系统语言下的兜底。其余约 54 个语言包（解压约 50 MB）不随包发布。
+// 界面只有中文；en-US 作为 Chromium 在其他系统语言下的兜底。其余 53 个语言包（解压约 50 MB）不随包发布。
 export const KEPT_LOCALES = Object.freeze(['en-US.pak', 'zh-CN.pak']);
 
 export async function pruneLocales(bundleDirectory) {

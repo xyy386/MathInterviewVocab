@@ -8,17 +8,17 @@
 
 | 平台 | 当前应用版本 | 系统要求 | 下载（大小） |
 | --- | --- | --- | --- |
-| Windows | 1.5.2 / file build 1.5.2.9 | Windows 10/11，64 位 Intel/AMD（x64） | [安装版 Setup（推荐）](https://github.com/xyy386/MathInterviewVocab/releases/download/v1.5.2/MathInterviewVocab-Windows-x64-Setup-v1.5.2.exe)（155 MB）· [便携 ZIP](https://github.com/xyy386/MathInterviewVocab/releases/download/v1.5.2/MathInterviewVocab-Windows-x64-v1.5.2.zip)（207 MB） |
-| macOS | 1.5.2 build 9 | macOS 14+，Apple Silicon / Intel Universal | [macOS ZIP](https://github.com/xyy386/MathInterviewVocab/releases/download/v1.5.2/MathInterviewVocab-macOS-universal-v1.5.2.zip)（50 MB） |
-| Android | 1.3.8 / code 10 | Android 10+，手机／平板，Universal APK | [Android APK](https://github.com/xyy386/MathInterviewVocab/releases/download/v1.3.8/MathInterviewVocab-Android-universal-v1.3.8.apk)（104 MB） |
+| Windows | 1.6.0 / file build 1.6.0.10 | Windows 10/11，64 位 Intel/AMD（x64） | [安装版 Setup（推荐）](https://github.com/xyy386/MathInterviewVocab/releases/download/v1.6.0/MathInterviewVocab-Windows-x64-Setup-v1.6.0.exe)（147 MB）· [便携 ZIP](https://github.com/xyy386/MathInterviewVocab/releases/download/v1.6.0/MathInterviewVocab-Windows-x64-v1.6.0.zip)（194 MB） |
+| macOS | 1.6.0 build 10 | macOS 14+，Apple Silicon / Intel Universal | [macOS ZIP](https://github.com/xyy386/MathInterviewVocab/releases/download/v1.6.0/MathInterviewVocab-macOS-universal-v1.6.0.zip)（50 MB） |
+| Android | 1.6.0 / code 11 | Android 10+，手机／平板，Universal APK | [Android APK](https://github.com/xyy386/MathInterviewVocab/releases/download/v1.6.0/MathInterviewVocab-Android-universal-v1.6.0.apk)（62 MB） |
 
-大小按 1 MB = 1,000,000 字节取整，精确字节数与 SHA-256 见[版本归档](docs/VERSION-ARCHIVE.md)。三端都内置同一套 2328 段离线音频（约 46 MB）；Windows 包更大，是因为自带完整的 Electron／Chromium 运行时（解压后约 300 MB），不依赖系统浏览器组件。下一版起 Windows 只附带中文与英文两个 Chromium 语言包，Android 的程序代码改为压缩存储且不再打包整套扩展图标库，APK 预计降到约 62 MB；外壳替换的评估见 [Windows 外壳评估](docs/WINDOWS-SHELL-EVALUATION.md)。
+大小按 1 MB = 1,000,000 字节取整，精确字节数与 SHA-256 见[版本归档](docs/VERSION-ARCHIVE.md)。三端都内置同一套 2328 段离线音频（约 46 MB）；Windows 包更大，是因为自带完整的 Electron／Chromium 运行时（解压后约 300 MB），不依赖系统浏览器组件。1.6.0 起 Windows 只附带中文与英文两个 Chromium 语言包，Android 的程序代码改为压缩存储且不再打包整套扩展图标库（APK 从 104 MB 降到 62 MB）；外壳替换的评估见 [Windows 外壳评估](docs/WINDOWS-SHELL-EVALUATION.md)。
 
-[桌面 1.5.2 发布页](https://github.com/xyy386/MathInterviewVocab/releases/tag/v1.5.2) · [桌面版 SHA-256 校验和](https://github.com/xyy386/MathInterviewVocab/releases/download/v1.5.2/SHA256SUMS.txt) · [桌面更新说明](docs/RELEASE-NOTES-v1.5.2.md) · [Android 1.3.8 发布页](https://github.com/xyy386/MathInterviewVocab/releases/tag/v1.3.8) · [Android 独立校验和](https://github.com/xyy386/MathInterviewVocab/releases/download/v1.3.8/SHA256SUMS-Android.txt) · [Android 更新说明](docs/RELEASE-NOTES-v1.3.8.md)
+[1.6.0 发布页](https://github.com/xyy386/MathInterviewVocab/releases/tag/v1.6.0) · [桌面版 SHA-256 校验和](https://github.com/xyy386/MathInterviewVocab/releases/download/v1.6.0/SHA256SUMS.txt) · [Android 独立校验和](https://github.com/xyy386/MathInterviewVocab/releases/download/v1.6.0/SHA256SUMS-Android.txt) · [更新说明](docs/RELEASE-NOTES-v1.6.0.md)
 
-Android 当前版本为 **1.3.8／code 10**（应用内更新只信任签名过的更新索引，签名索引不可用时只引导到发布页手动下载；延续 1.3.7 的精准筛选、闪卡自评与顶部撤销横幅，以及 1.3.6 离线 LaTeX 矢量公式），采用同一套词库、Kokoro 离线音源与预渲染公式矢量资源，按窗口宽度适配手机、平板和分屏。[Android 工程／安装说明](Android/README.md) · [详细需求与设计](Android/docs/REQUIREMENTS-AND-DESIGN.md) · [审查与已知问题](Android/docs/REVIEW-v1.2.0.md)。历史标签与附件保留不变；Android 源码使用独立标签 [android-v1.3.8](https://github.com/xyy386/MathInterviewVocab/tree/android-v1.3.8)。
+从 1.6.0 起桌面与 Android 使用同一版本号，在同一个发布页发布；Android 从 1.3.8 直接升到 1.6.0（1.4、1.5 是桌面版用过的版本号）。Android 采用同一套词库、Kokoro 离线音源与预渲染公式矢量资源，按窗口宽度适配手机、平板和分屏。[Android 工程／安装说明](Android/README.md) · [详细需求与设计](Android/docs/REQUIREMENTS-AND-DESIGN.md) · [审查与已知问题](Android/docs/REVIEW-v1.2.0.md)。历史标签与附件保留不变；Android 源码另有独立标签 [android-v1.6.0](https://github.com/xyy386/MathInterviewVocab/tree/android-v1.6.0)。
 
-请下载对应平台 Setup／ZIP／APK，**不要把 GitHub 自动生成的 Source code 当作可运行软件**。桌面版为 **1.5.2**，Android 为 **1.3.8**。1.3.0 及更早的桌面版必须手动安装升级这一次，之后可在软件中确认安装并重启。
+请下载对应平台 Setup／ZIP／APK，**不要把 GitHub 自动生成的 Source code 当作可运行软件**。当前版本为 **1.6.0**。1.3.0 及更早的桌面版必须手动安装升级这一次，之后可在软件中确认安装并重启。
 
 ### 安装与首次打开
 
@@ -32,9 +32,9 @@ Android 当前版本为 **1.3.8／code 10**（应用内更新只信任签名过�
 
 - 中文、英文及释义搜索；按科目、重点、收藏和错题组合筛选。
 - 词汇详情和答题反馈均提供英美 IPA、完整词组及所选单词朗读；桌面双击／拖动、Android 长按／拖动选择，不会因选字自动播放。
-- 中译英、英译中、双向混合检测；重点、全部、指定科目、错题和收藏五种范围（下一版增加“到期复习”）。
+- 中译英、英译中、双向混合检测；重点、全部、指定科目、错题、收藏和到期复习六种范围；到期复习只出已到复习时间的词，最久没复习的先出。
 - 10 / 20 / 50 / 全部题量，可排除已掌握词汇；每题四个不同编号的选项。
-- 答错自动进入错题，连续答对两次移出错题；收藏与学习状态独立保存。当前发布版连续答对三次标记已掌握；下一版改为 SM-2 间隔复习，复习间隔达到 21 天才算掌握，规则见 [规则契约](docs/RULES-CONTRACT.md)。
+- 答错自动进入错题，连续答对两次移出错题；收藏与学习状态独立保存。按 SM-2 间隔复习安排复习时间，复习间隔达到 21 天才算已掌握（1.6.0 起；旧版已掌握的词自动迁移），规则见 [规则契约](docs/RULES-CONTRACT.md)。
 - 美式、英式默认口音及 0.75× / 1× / 1.25× 语速；独立设置窗口／页面。
 - “词汇／检测／学习记录”导航与浅色学术卡片；桌面可折叠词汇索引，Android 按窗口切换底部／左侧导航及单／双栏。
 - 设置中的“软件更新”：手动检查正式版、查看说明并验证本平台附件；桌面确认后安装并重新启动，Android 经系统授权与确认安装 APK。
@@ -72,7 +72,7 @@ macOS／Windows 1.3.0 支持 `←`／`↑` 上一个词条、`→`／`↓` 下�
 
 打开 **设置 → 软件更新 → 检查更新**，只接受本仓库对应平台的正式版本，不接收预发布版，不建议降级。Mac 使用 Sparkle 原生窗口，验证签名更新源和归档，确认后安装并重启；设置与主窗口的“查看”可唤起已有更新窗口。Windows 下载 Setup，验证固定 Ed25519 公钥签名清单、文件大小及 SHA-256，再提供“安装并重启”。下载可取消，失败可重试。
 
-桌面与 Android 分平台发布：桌面 1.5.2 是正式版，仓库 Latest 保留给 Android 1.3.8。两平台使用独立签名更新源，不会把仅有 Android APK 的版本误当作桌面更新；1.4.0 的 Windows 仍通过正式发布列表查找本平台安装器。
+1.6.0 起三端在同一个发布页发布并作为仓库 Latest，每个平台只读取自己的签名更新源和附件；1.4.0 的 Windows 仍通过正式发布列表查找本平台安装器。
 
 **1.5.0 增加多线路加速、持久断点和主窗口进度条。** 默认智能多线加速，也可选择镜像优先或纯 GitHub 直连；大安装包单线路传输，断流或持续低速时换线续传。暂停、断网或退出保留断点，重开后只读取本地缓存，下次手动继续；关闭设置或切页不停止下载，没有退出后常驻服务。设置可单独确认清除更新缓存，不影响学习记录。
 
@@ -80,7 +80,7 @@ macOS／Windows 1.3.0 支持 `←`／`↑` 上一个词条、`→`／`↓` 下�
 
 确认安装后，软件检查学习记录是否安全保存，正常退出，由安装器替换程序并重新打开，不需要自己解压覆盖。Windows 安装器先持有旧进程句柄再等待退出，不强制终止其他程序。保存或交接失败则停止操作，不清空记录；安装后的磁盘故障等场景不承诺自动回滚。旧便携目录不会自动删除。
 
-Android 使用 `SHA256SUMS-Android.txt`，另核对 APK 包名、实际签名证书、较高 versionCode 与 Release 版本；支持 GitHub 直连与三大加速镜像/CDN 多线择优、HTTP Range 断点续传和低速自动切线；用户点击安装后通过系统来源授权与 PackageInstaller 确认。已安装旧版的 Android 设备可在应用内检查并升级至 1.3.8（versionCode 10），或从 1.3.8 发布页下载 APK 直接覆盖安装；1.3.8 起应用内更新只信任签名更新索引。历史审查记录见 [Android 审查记录](Android/docs/REVIEW-v1.2.0.md)。
+Android 使用 `SHA256SUMS-Android.txt`，另核对 APK 包名、实际签名证书、较高 versionCode 与 Release 版本；支持 GitHub 直连与三大加速镜像/CDN 多线择优、HTTP Range 断点续传和低速自动切线；用户点击安装后通过系统来源授权与 PackageInstaller 确认。已安装旧版的 Android 设备可在应用内检查并升级至 1.6.0（versionCode 11），或从 1.6.0 发布页下载 APK 直接覆盖安装；1.3.8 起应用内更新只信任签名更新索引。历史审查记录见 [Android 审查记录](Android/docs/REVIEW-v1.2.0.md)。
 
 **不未经确认安装，也不在启动时后台检查。** 没有账号、令牌或学习数据上传，仅主动检查／下载时连接更新资源。智能或镜像模式会请求第三方加速节点（CDN 只读小索引），可切换 GitHub 直连以禁用这些节点；不发送学习记录和朗读文本，断网不影响学习。Windows 保留 Internet Zone 标记，Mac 由 Sparkle 的已验证安装流程处理；Android 由系统安装器确认。更新签名和 SHA-256 不等于商业代码签名或 Apple 公证，不能代替系统对开发者身份的判断，不关闭系统安全防护。
 
@@ -112,7 +112,7 @@ Android 使用 `SHA256SUMS-Android.txt`，另核对 APK 包名、实际签名证
 
 更新程序、移动桌面解压目录不会自动清空记录。设置中的学习记录重置须确认，并保留检测和发音偏好。三平台各自保存，不会自动同步。
 
-换设备（下一版起）：在旧设备的设置里选“导出学习记录”，得到一个 `progress.json` 副本；把它拷到新设备，在设置里选“导入并合并”。三端文件格式相同，可以互相导入。合并时作答记录取并集、收藏取并集，每个词以最后作答的一方为准，检测偏好保留本机；导入前会把本机原文件备份为 `progress.json.backup-…`。合并规则见 [规则契约](docs/RULES-CONTRACT.md)。
+换设备（1.6.0 起）：在旧设备的设置里选“导出学习记录”，得到一个 `progress.json` 副本；把它拷到新设备，在设置里选“导入并合并”。三端文件格式相同，可以互相导入。合并时作答记录取并集、收藏取并集，每个词以最后作答的一方为准，检测偏好保留本机；导入前会把本机原文件备份为 `progress.json.backup-…`。合并规则见 [规则契约](docs/RULES-CONTRACT.md)。
 
 ## 从源码构建
 

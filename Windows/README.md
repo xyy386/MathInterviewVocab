@@ -1,16 +1,16 @@
 # 数学面试词汇 · Windows 离线版
 
-Windows 1.5.2（file build 1.5.2.9）面向 Windows 10/11 的 64 位 Intel/AMD（x64）电脑。它沿用 Mac 版的词汇、检测、学习记录、布局和设置层级，并使用独立的本地数据目录。
+Windows 1.6.0（file build 1.6.0.10）面向 Windows 10/11 的 64 位 Intel/AMD（x64）电脑。它沿用 Mac 版的词汇、检测、学习记录、布局和设置层级，并使用独立的本地数据目录。
 
 ## 下载与使用
 
-从 [发布页](https://github.com/xyy386/MathInterviewVocab/releases/tag/v1.5.2) 下载 [Windows 安装版 Setup（推荐，155 MB）](https://github.com/xyy386/MathInterviewVocab/releases/download/v1.5.2/MathInterviewVocab-Windows-x64-Setup-v1.5.2.exe)，正常退出旧版后按向导安装。也可下载 [便携 ZIP（207 MB）](https://github.com/xyy386/MathInterviewVocab/releases/download/v1.5.2/MathInterviewVocab-Windows-x64-v1.5.2.zip)，完整解压后运行 `数学面试词汇.exe`；不要在 ZIP 内运行或单独移动 EXE。历史 Release 保留。
+从 [发布页](https://github.com/xyy386/MathInterviewVocab/releases/tag/v1.6.0) 下载 [Windows 安装版 Setup（推荐，147 MB）](https://github.com/xyy386/MathInterviewVocab/releases/download/v1.6.0/MathInterviewVocab-Windows-x64-Setup-v1.6.0.exe)，正常退出旧版后按向导安装。也可下载 [便携 ZIP（194 MB）](https://github.com/xyy386/MathInterviewVocab/releases/download/v1.6.0/MathInterviewVocab-Windows-x64-v1.6.0.zip)，完整解压后运行 `数学面试词汇.exe`；不要在 ZIP 内运行或单独移动 EXE。历史 Release 保留。
 
-包体主要由两部分组成：自带的 Electron／Chromium 运行时（不依赖系统浏览器组件）和 2328 段离线音频（约 46 MB）。下一版起打包脚本只保留 `zh-CN.pak`、`en-US.pak` 两个 Chromium 语言包（`scripts/prune-locales.mjs`），压缩后约小 13 MB；更换外壳的评估见 [Windows 外壳评估](../docs/WINDOWS-SHELL-EVALUATION.md)。
+包体主要由两部分组成：自带的 Electron／Chromium 运行时（不依赖系统浏览器组件）和 2328 段离线音频（约 46 MB）。1.6.0 起打包脚本只保留 `zh-CN.pak`、`en-US.pak` 两个 Chromium 语言包（`scripts/prune-locales.mjs`），Setup 从 155 MB 降到 147 MB、便携 ZIP 从 207 MB 降到 194 MB；更换外壳的评估见 [Windows 外壳评估](../docs/WINDOWS-SHELL-EVALUATION.md)。
 
 不需要管理员权限，也不需要安装 Node.js、Python、浏览器、模型或运行时。GitHub 自动生成的 Source code 是开发源码，不是可直接运行的软件。
 
-成品未使用商业代码签名证书，Windows 可能提示未知发布者。请核对官方发布页和 [SHA-256 校验和](https://github.com/xyy386/MathInterviewVocab/releases/download/v1.5.2/SHA256SUMS.txt)，不要关闭系统安全防护。更新清单另有 Ed25519 签名，但这不等于 Authenticode 开发者身份认证。本版不提供 Windows 7/8、32 位或 ARM 原生构建。
+成品未使用商业代码签名证书，Windows 可能提示未知发布者。请核对官方发布页和 [SHA-256 校验和](https://github.com/xyy386/MathInterviewVocab/releases/download/v1.6.0/SHA256SUMS.txt)，不要关闭系统安全防护。更新清单另有 Ed25519 签名，但这不等于 Authenticode 开发者身份认证。本版不提供 Windows 7/8、32 位或 ARM 原生构建。
 
 ## 功能与布局
 

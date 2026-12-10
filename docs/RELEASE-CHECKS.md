@@ -1,5 +1,16 @@
 # 发布检查说明
 
+## v1.6.0 间隔复习、导入导出与安装包瘦身验收
+
+2026-12-10：macOS 1.6.0 build 10、Windows 1.6.0（file build 1.6.0.10）、Android 1.6.0（versionCode 11），源码为 PR #1 合并提交 `22076f30030aca6ea8278164afa44865e4c273b7`（与 CI 及本机构建所用的 `9b40de3` 树完全相同）。三端首次使用同一版本号，在同一个 `v1.6.0` Release 发布。内容：SM-2 间隔复习（复习间隔 ≥ 21 天为已掌握，旧已掌握词迁移为 21 天）、到期复习范围、学习记录导出／导入合并、Android 去掉 `material-icons-extended` 并压缩 dex、Windows 只保留 zh-CN／en-US 语言包。规范词库、2328 段离线音频与 63 个公式不变；`progress.json` 新增 `srs` 字段，旧版客户端忽略该字段仍可读取。
+
+- 规则夹具：`Tests/Fixtures/rule-cases.json` 升到 schema 2，新增 `srs`、`srsMigration`、`duePool`、`merge` 四段，三端共跑。规则见 [规则契约](RULES-CONTRACT.md)。
+- 自动化结果：Mac XCTest 33 项（新增 7 项）与 Swift Testing 85 项通过；Windows 236 项测试与类型检查通过；Android `logic-tests`、`:app:testDebugUnitTest`、`:app:testReleaseUnitTest`、Debug／Release Lint 全部通过。
+- [Windows 官方 runner 验收](https://github.com/xyy386/MathInterviewVocab/actions/runs/48448994872)（源码 `9b40de3`）：测试、生产构建、初装 1.6.0 夹具、升级到不公开的 1.6.1 夹具等原生安装场景通过；未使用正式签名私钥，托管 runner 不等同实体硬件。
+- 成品与体积：Mac Universal ZIP 50,112,259 字节；Windows Setup 147,287,109 字节（1.5.2 为 155,077,715）、便携 ZIP 193,973,822 字节（1.5.2 为 206,776,012），打包报告确认只剩 `en-US.pak`、`zh-CN.pak`，删除 53 个语言包；Android APK 61,665,016 字节（1.3.8 为 104,214,538），`verify-apk.py` 核对正式证书 `24e92a08…1069`、`1.6.0`／`versionCode 11`、326／130 词库、2328 段音频、63 个公式。
+- 签名与发布：桌面元数据由 `prepare_desktop_release.mjs` 生成并自验签名，Android 索引由 `sign_android_index.mjs` 签名并用应用内置公钥回验。Release 先建草稿，13 个附件完整回读一致后公开为 Latest，再匿名下载逐一核对字节数与 SHA-256，之后才提交 `updates/` 更新源与 `Android/latest-release.json`。
+- 证据边界：导入导出与到期复习由开发者在 macOS、Windows、Android 上手动点测；Android 自动化验证基于 JVM／Robolectric 与 APK 静态核验。不使用 PD。
+
 ## v1.5.2 桌面／Android 1.3.8 三端维护与签名更新索引验收
 
 2026-12-09：macOS 1.5.2 build 9、Windows 1.5.2（file build 1.5.2.9）、Android 1.3.8（versionCode 10），源码提交 `0f098c02eecefb9334ec8424d1f81b8269bbb702`。内容为三端共用规则夹具与 Mac 规则对齐、Android 签名更新索引（参照 t8y2/motty 的“签名清单 + 未签名来源只给发布页”）、Android 更新引擎拆分与三端大文件拆分；规范词库、2328 段离线音频、63 个公式及 `progress.json`／`settings.json` 格式保持不变。
