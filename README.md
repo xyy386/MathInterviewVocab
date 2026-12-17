@@ -8,17 +8,17 @@
 
 | 平台 | 当前应用版本 | 系统要求 | 下载（大小） |
 | --- | --- | --- | --- |
-| Windows | 1.6.0 / file build 1.6.0.10 | Windows 10/11，64 位 Intel/AMD（x64） | [安装版 Setup（推荐）](https://github.com/xyy386/MathInterviewVocab/releases/download/v1.6.0/MathInterviewVocab-Windows-x64-Setup-v1.6.0.exe)（147 MB）· [便携 ZIP](https://github.com/xyy386/MathInterviewVocab/releases/download/v1.6.0/MathInterviewVocab-Windows-x64-v1.6.0.zip)（194 MB） |
-| macOS | 1.6.0 build 10 | macOS 14+，Apple Silicon / Intel Universal | [macOS ZIP](https://github.com/xyy386/MathInterviewVocab/releases/download/v1.6.0/MathInterviewVocab-macOS-universal-v1.6.0.zip)（50 MB） |
-| Android | 1.6.0 / code 11 | Android 10+，手机／平板，Universal APK | [Android APK](https://github.com/xyy386/MathInterviewVocab/releases/download/v1.6.0/MathInterviewVocab-Android-universal-v1.6.0.apk)（62 MB） |
+| Windows | 1.7.0 / file build 1.7.0.11 | Windows 10/11，64 位 Intel/AMD（x64） | [安装版 Setup（推荐）](https://github.com/xyy386/MathInterviewVocab/releases/download/v1.7.0/MathInterviewVocab-Windows-x64-Setup-v1.7.0.exe)（147 MB）· [便携 ZIP](https://github.com/xyy386/MathInterviewVocab/releases/download/v1.7.0/MathInterviewVocab-Windows-x64-v1.7.0.zip)（194 MB） |
+| macOS | 1.7.0 build 11 | macOS 14+，Apple Silicon / Intel Universal | [macOS ZIP](https://github.com/xyy386/MathInterviewVocab/releases/download/v1.7.0/MathInterviewVocab-macOS-universal-v1.7.0.zip)（50 MB） |
+| Android | 1.7.0 / code 12 | Android 10+，手机／平板，Universal APK | [Android APK](https://github.com/xyy386/MathInterviewVocab/releases/download/v1.7.0/MathInterviewVocab-Android-universal-v1.7.0.apk)（62 MB） |
 
 大小按 1 MB = 1,000,000 字节取整，精确字节数与 SHA-256 见[版本归档](docs/VERSION-ARCHIVE.md)。三端都内置同一套 2328 段离线音频（约 46 MB）；Windows 包更大，是因为自带完整的 Electron／Chromium 运行时（解压后约 300 MB），不依赖系统浏览器组件。1.6.0 起 Windows 只附带中文与英文两个 Chromium 语言包，Android 的程序代码改为压缩存储且不再打包整套扩展图标库（APK 从 104 MB 降到 62 MB）；外壳替换的评估见 [Windows 外壳评估](docs/WINDOWS-SHELL-EVALUATION.md)。
 
-[1.6.0 发布页](https://github.com/xyy386/MathInterviewVocab/releases/tag/v1.6.0) · [桌面版 SHA-256 校验和](https://github.com/xyy386/MathInterviewVocab/releases/download/v1.6.0/SHA256SUMS.txt) · [Android 独立校验和](https://github.com/xyy386/MathInterviewVocab/releases/download/v1.6.0/SHA256SUMS-Android.txt) · [更新说明](docs/RELEASE-NOTES-v1.6.0.md)
+[1.7.0 发布页](https://github.com/xyy386/MathInterviewVocab/releases/tag/v1.7.0) · [桌面版 SHA-256 校验和](https://github.com/xyy386/MathInterviewVocab/releases/download/v1.7.0/SHA256SUMS.txt) · [Android 独立校验和](https://github.com/xyy386/MathInterviewVocab/releases/download/v1.7.0/SHA256SUMS-Android.txt) · [更新说明](docs/RELEASE-NOTES-v1.7.0.md)
 
-从 1.6.0 起桌面与 Android 使用同一版本号，在同一个发布页发布；Android 从 1.3.8 直接升到 1.6.0（1.4、1.5 是桌面版用过的版本号）。Android 采用同一套词库、Kokoro 离线音源与预渲染公式矢量资源，按窗口宽度适配手机、平板和分屏。[Android 工程／安装说明](Android/README.md) · [详细需求与设计](Android/docs/REQUIREMENTS-AND-DESIGN.md) · [审查与已知问题](Android/docs/REVIEW-v1.2.0.md)。历史标签与附件保留不变；Android 源码另有独立标签 [android-v1.6.0](https://github.com/xyy386/MathInterviewVocab/tree/android-v1.6.0)。
+从 1.6.0 起桌面与 Android 使用同一版本号，在同一个发布页发布；Android 从 1.3.8 直接升到 1.6.0（1.4、1.5 是桌面版用过的版本号）。Android 采用同一套词库、Kokoro 离线音源与预渲染公式矢量资源，按窗口宽度适配手机、平板和分屏。[Android 工程／安装说明](Android/README.md) · [详细需求与设计](Android/docs/REQUIREMENTS-AND-DESIGN.md) · [审查与已知问题](Android/docs/REVIEW-v1.2.0.md)。历史标签与附件保留不变；Android 源码另有独立标签 [android-v1.7.0](https://github.com/xyy386/MathInterviewVocab/tree/android-v1.7.0)。
 
-请下载对应平台 Setup／ZIP／APK，**不要把 GitHub 自动生成的 Source code 当作可运行软件**。当前版本为 **1.6.0**。1.3.0 及更早的桌面版必须手动安装升级这一次，之后可在软件中确认安装并重启。
+请下载对应平台 Setup／ZIP／APK，**不要把 GitHub 自动生成的 Source code 当作可运行软件**。当前版本为 **1.7.0**。1.3.0 及更早的桌面版必须手动安装升级这一次，之后可在软件中确认安装并重启。
 
 ### 安装与首次打开
 
@@ -80,7 +80,7 @@ macOS／Windows 1.3.0 支持 `←`／`↑` 上一个词条、`→`／`↓` 下�
 
 确认安装后，软件检查学习记录是否安全保存，正常退出，由安装器替换程序并重新打开，不需要自己解压覆盖。Windows 安装器先持有旧进程句柄再等待退出，不强制终止其他程序。保存或交接失败则停止操作，不清空记录；安装后的磁盘故障等场景不承诺自动回滚。旧便携目录不会自动删除。
 
-Android 使用 `SHA256SUMS-Android.txt`，另核对 APK 包名、实际签名证书、较高 versionCode 与 Release 版本；支持 GitHub 直连与三大加速镜像/CDN 多线择优、HTTP Range 断点续传和低速自动切线；用户点击安装后通过系统来源授权与 PackageInstaller 确认。已安装旧版的 Android 设备可在应用内检查并升级至 1.6.0（versionCode 11），或从 1.6.0 发布页下载 APK 直接覆盖安装；1.3.8 起应用内更新只信任签名更新索引。历史审查记录见 [Android 审查记录](Android/docs/REVIEW-v1.2.0.md)。
+Android 使用 `SHA256SUMS-Android.txt`，另核对 APK 包名、实际签名证书、较高 versionCode 与 Release 版本；支持 GitHub 直连与三大加速镜像/CDN 多线择优、HTTP Range 断点续传和低速自动切线；用户点击安装后通过系统来源授权与 PackageInstaller 确认。已安装旧版的 Android 设备可在应用内检查并升级至 1.7.0（versionCode 12），或从 1.7.0 发布页下载 APK 直接覆盖安装；1.3.8 起应用内更新只信任签名更新索引。历史审查记录见 [Android 审查记录](Android/docs/REVIEW-v1.2.0.md)。
 
 **不未经确认安装，也不在启动时后台检查。** 没有账号、令牌或学习数据上传，仅主动检查／下载时连接更新资源。智能或镜像模式会请求第三方加速节点（CDN 只读小索引），可切换 GitHub 直连以禁用这些节点；不发送学习记录和朗读文本，断网不影响学习。Windows 保留 Internet Zone 标记，Mac 由 Sparkle 的已验证安装流程处理；Android 由系统安装器确认。更新签名和 SHA-256 不等于商业代码签名或 Apple 公证，不能代替系统对开发者身份的判断，不关闭系统安全防护。
 

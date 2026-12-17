@@ -1,11 +1,12 @@
 # 历史版本与归档索引
 
-归档核验日期：2026-12-10。成品使用 GitHub Releases 保存，源码由固定标签保存；新增 v1.6.0，三端首次使用同一版本号并在同一个 Release 发布（macOS／Windows／Android 共 13 个附件），作为仓库 Latest；原 Release、附件和标签保持不变，不重复上传构建缓存。
+归档核验日期：2026-12-17。成品使用 GitHub Releases 保存，源码由固定标签保存；新增 v1.7.0（三端同一版本号、同一个 Release，共 13 个附件），作为仓库 Latest；原 Release、附件和标签保持不变，不重复上传构建缓存。
 
 ## 版本与源码
 
 | Release | 成品版本 | 对应源码 |
 | --- | --- | --- |
+| [v1.7.0](https://github.com/xyy386/MathInterviewVocab/releases/tag/v1.7.0) | Windows 1.7.0（file build 1.7.0.11）、macOS 1.7.0 build 11、Android 1.7.0 code 12；Windows 11 风格外壳与应用内设置、macOS Liquid Glass 工具栏、Android 连续曲率圆角，仅改界面 | [v1.7.0](https://github.com/xyy386/MathInterviewVocab/tree/v1.7.0) · [Android android-v1.7.0](https://github.com/xyy386/MathInterviewVocab/tree/android-v1.7.0) |
 | [v1.6.0](https://github.com/xyy386/MathInterviewVocab/releases/tag/v1.6.0) | Windows 1.6.0（file build 1.6.0.10）、macOS 1.6.0 build 10、Android 1.6.0 code 11；SM-2 间隔复习、到期复习范围、学习记录导出／导入合并、APK 与 Windows 包瘦身 | [v1.6.0](https://github.com/xyy386/MathInterviewVocab/tree/v1.6.0) · [Android android-v1.6.0](https://github.com/xyy386/MathInterviewVocab/tree/android-v1.6.0) |
 | [v1.3.8](https://github.com/xyy386/MathInterviewVocab/releases/tag/v1.3.8) | Android 1.3.8 code 10；签名更新索引、GitHub 兜底仅给发布页、更新引擎拆分，Windows／macOS 使用 v1.5.2 | [Android android-v1.3.8](https://github.com/xyy386/MathInterviewVocab/tree/android-v1.3.8) |
 | [v1.5.2](https://github.com/xyy386/MathInterviewVocab/releases/tag/v1.5.2) | Windows 1.5.2（file build 1.5.2.9）、macOS 1.5.2 build 9；Mac 规则对齐、三端共用规则与签名向量、大文件拆分 | [桌面 v1.5.2](https://github.com/xyy386/MathInterviewVocab/tree/v1.5.2) |
@@ -25,6 +26,26 @@
 | [v1.1.1](https://github.com/xyy386/MathInterviewVocab/releases/tag/v1.1.1) | macOS 1.1、Windows 1.1.1 | [v1.1.1](https://github.com/xyy386/MathInterviewVocab/tree/v1.1.1) |
 
 原 `v1.2.0` 标签早于 Android 工程，其自动生成的 Source code 归档不包含 Android。需要 Android 源码请使用独立 `android-v1.2.0` 标签；不要把 Source code 当作可运行安装包。
+
+## v1.7.0 三端附件
+
+13 个附件与 v1.6.0 相同结构。APK 用仓库外长期正式密钥签名并经 `verify-apk.py` 核验；签名更新索引 `updates/{macos,windows,android}/` 在公开回读后才提交，内容与对应附件或签名输出逐字节相同。验证边界见 [发布检查](RELEASE-CHECKS.md#v170-三端界面焕新验收)。
+
+| 文件（直接下载） | 字节数 | SHA-256 |
+| --- | ---: | --- |
+| [MathInterviewVocab-macOS-universal-v1.7.0.zip](https://github.com/xyy386/MathInterviewVocab/releases/download/v1.7.0/MathInterviewVocab-macOS-universal-v1.7.0.zip) | 50139967 | `f1740b6e45f8f11458ea988acf8ddfd807930b37caeabeedd383d4de5018556f` |
+| [MathInterviewVocab-Windows-x64-v1.7.0.zip](https://github.com/xyy386/MathInterviewVocab/releases/download/v1.7.0/MathInterviewVocab-Windows-x64-v1.7.0.zip) | 193975690 | `12655beec6bc3a1f89393d20ae293741205dbf8efe9e25032a1de36ba69b12a0` |
+| [MathInterviewVocab-Windows-x64-Setup-v1.7.0.exe](https://github.com/xyy386/MathInterviewVocab/releases/download/v1.7.0/MathInterviewVocab-Windows-x64-Setup-v1.7.0.exe) | 147296961 | `d8f995fe9aaf4db29e9590922dada776fa84c9f89105678206e033f9f6f4bdb7` |
+| [MathInterviewVocab-Android-universal-v1.7.0.apk](https://github.com/xyy386/MathInterviewVocab/releases/download/v1.7.0/MathInterviewVocab-Android-universal-v1.7.0.apk) | 61665016 | `657799a03aee3baf446ae0e5814cc8734ac39451f3b0b5fa9f6c27bad686ccdc` |
+| [SHA256SUMS-Android.txt](https://github.com/xyy386/MathInterviewVocab/releases/download/v1.7.0/SHA256SUMS-Android.txt) | 114 | `47a72e79d31ee1537e92a02878bf7d894d190cdc743114629383642fecfba2c2` |
+| [appcast.xml](https://github.com/xyy386/MathInterviewVocab/releases/download/v1.7.0/appcast.xml) | 1637 | `8d925d71a8f80f931f253c7e2ae73d2a0a625d7c89c201d68589e036c94adb7c` |
+| [Windows-update.json](https://github.com/xyy386/MathInterviewVocab/releases/download/v1.7.0/Windows-update.json) | 236 | `abaa8397a2b91d07b07f7b2092b75d715d52da0cdd15fe8688220134f40d17c3` |
+| [Windows-update.json.sig](https://github.com/xyy386/MathInterviewVocab/releases/download/v1.7.0/Windows-update.json.sig) | 89 | `b2dcc2833ab32cc946a73edecfeb067b21b2a20937ef105eeaf57e1b56738d78` |
+| [macOS-update-index.json](https://github.com/xyy386/MathInterviewVocab/releases/download/v1.7.0/macOS-update-index.json) | 4151 | `864802d1d229e58849bc106a9555fea15b83a3d8f0b8dc7edc7cd37e21c2f272` |
+| [macOS-update-index.json.sig](https://github.com/xyy386/MathInterviewVocab/releases/download/v1.7.0/macOS-update-index.json.sig) | 89 | `ab06c59cbda0e3b94af7931cfcf0480db88930ca7d8e597742eb2f8a205a9773` |
+| [Windows-update-index.json](https://github.com/xyy386/MathInterviewVocab/releases/download/v1.7.0/Windows-update-index.json) | 4319 | `b198b5de6f98506b516ab463e7fc36beddbf4f6d351bd6019a7964c387b27ade` |
+| [Windows-update-index.json.sig](https://github.com/xyy386/MathInterviewVocab/releases/download/v1.7.0/Windows-update-index.json.sig) | 89 | `2d0931e9ef15a1568fc4898d4eba9bd744d7b151e46724f99813f8f6d34f9391` |
+| [SHA256SUMS.txt](https://github.com/xyy386/MathInterviewVocab/releases/download/v1.7.0/SHA256SUMS.txt) | 960 | `25a15af37948f8d4bbcd532571e17f1819bcc2acfbfebd7d7a15c29fcc760106` |
 
 ## v1.6.0 三端附件
 

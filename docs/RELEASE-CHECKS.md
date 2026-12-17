@@ -1,5 +1,15 @@
 # 发布检查说明
 
+## v1.7.0 三端界面焕新验收
+
+2026-12-17：macOS 1.7.0 build 11、Windows 1.7.0（file build 1.7.0.11）、Android 1.7.0（versionCode 12），源码为 `2fb529d`（界面改动 `4d31409` + 版本号）。只改界面：Windows 11 风格外壳（系统标题栏按钮、导航窗格、应用内设置、Ctrl+F）、macOS 工具栏胶囊切换与 Liquid Glass、Android 连续曲率圆角与浮动提示条。规范词库、2328 段离线音频、63 个公式、学习规则与 `progress.json`／`settings.json` 格式不变。设计规则见 [三端设计规范](DESIGN-GUIDELINES.md)。
+
+- 自动化结果：Mac `xcodebuild test` 通过；Windows 236 项测试、类型检查与生产构建通过；Android `logic-tests`、`:app:testReleaseUnitTest`、`:app:lintRelease`、`:app:assembleRelease` 通过。
+- [Windows 官方 runner 验收](https://github.com/xyy386/MathInterviewVocab/actions/runs/49959941094)（源码 `2fb529d`）：初装、升级夹具与数据保留等原生安装场景。
+- 成品与体积：Mac Universal ZIP 50,139,967 字节；Windows Setup 147,296,961 字节、便携 ZIP 193,975,690 字节；Android APK 61,665,016 字节，`verify-apk.py` 核对正式证书 `24e92a08…1069`、`1.7.0`／`versionCode 12`、326／130 词库、2328 段音频、63 个公式。
+- 签名与发布：桌面元数据由 `prepare_desktop_release.mjs` 生成并自验签名，Android 索引由 `sign_android_index.mjs` 签名并用应用内置公钥回验。Release 公开并回读附件后才提交 `updates/` 更新源与 `Android/latest-release.json`。
+- 证据边界：Windows 新界面在 macOS 上以构建产物 + 模拟数据在浏览器中目测，Electron 界面验证脚本（`verify-update-ui.mjs`、`verify-keyboard.mjs`）已按新界面更新但本机未运行；系统标题栏按钮与 Segoe UI 实际效果依赖 Windows 真机。Android 无模拟器目测，自动化基于 JVM／Robolectric 与 APK 静态核验。macOS 调试版已实机目测。
+
 ## v1.6.0 间隔复习、导入导出与安装包瘦身验收
 
 2026-12-10：macOS 1.6.0 build 10、Windows 1.6.0（file build 1.6.0.10）、Android 1.6.0（versionCode 11），源码为 PR #1 合并提交 `22076f30030aca6ea8278164afa44865e4c273b7`（与 CI 及本机构建所用的 `9b40de3` 树完全相同）。三端首次使用同一版本号，在同一个 `v1.6.0` Release 发布。内容：SM-2 间隔复习（复习间隔 ≥ 21 天为已掌握，旧已掌握词迁移为 21 天）、到期复习范围、学习记录导出／导入合并、Android 去掉 `material-icons-extended` 并压缩 dex、Windows 只保留 zh-CN／en-US 语言包。规范词库、2328 段离线音频与 63 个公式不变；`progress.json` 新增 `srs` 字段，旧版客户端忽略该字段仍可读取。

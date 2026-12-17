@@ -1,8 +1,8 @@
-# 数学面试词汇 · Android 1.6.0
+# 数学面试词汇 · Android 1.7.0
 
-Kotlin + Jetpack Compose 原生工程，最低 Android 10（API 29），compile/target 36。包名 `com.xingyiyao.mathinterviewvocab`，当前版本 `1.6.0` / code `11`（首发 `1.2.0` / code `1`）。本工程不使用 WebView、账号或跨端同步。
+Kotlin + Jetpack Compose 原生工程，最低 Android 10（API 29），compile/target 36。包名 `com.xingyiyao.mathinterviewvocab`，当前版本 `1.7.0` / code `12`（首发 `1.2.0` / code `1`）。本工程不使用 WebView、账号或跨端同步。
 
-**Android 1.6.0 正式签名版**：[下载 Universal APK（62 MB）](https://github.com/xyy386/MathInterviewVocab/releases/download/v1.6.0/MathInterviewVocab-Android-universal-v1.6.0.apk) · [SHA-256](https://github.com/xyy386/MathInterviewVocab/releases/download/v1.6.0/SHA256SUMS-Android.txt) · [Android 源码标签](https://github.com/xyy386/MathInterviewVocab/tree/android-v1.6.0) · [更新说明](../docs/RELEASE-NOTES-v1.6.0.md)。从 1.6.0 起与桌面版同一版本号、同一发布页；1.4、1.5 是桌面版用过的版本号，Android 直接从 1.3.8 升到 1.6.0。
+**Android 1.7.0 正式签名版**：[下载 Universal APK（62 MB）](https://github.com/xyy386/MathInterviewVocab/releases/download/v1.7.0/MathInterviewVocab-Android-universal-v1.7.0.apk) · [SHA-256](https://github.com/xyy386/MathInterviewVocab/releases/download/v1.7.0/SHA256SUMS-Android.txt) · [Android 源码标签](https://github.com/xyy386/MathInterviewVocab/tree/android-v1.7.0) · [更新说明](../docs/RELEASE-NOTES-v1.7.0.md)。从 1.6.0 起与桌面版同一版本号、同一发布页；1.4、1.5 是桌面版用过的版本号，Android 直接从 1.3.8 升到 1.6.0。
 
 体积：1.3.8 APK 中程序代码（dex）约 54 MB 且不压缩存储，离线音频约 46 MB，原生库仅 37 KB，所以按 ABI 拆包没有意义。1.6.0 改为显式依赖 `material-icons-core`，用到的 12 个扩展图标从锁定的 1.7.8 版本复制进 `ui/AppIcons.kt`，并让 dex 在 APK 内压缩存储；正式 APK 从 104.2 MB 降到 61.7 MB，图标图形不变。仍未开启 R8，以保持构建可审计、不影响序列化。
 
