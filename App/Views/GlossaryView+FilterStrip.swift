@@ -21,12 +21,12 @@ extension GlossaryView {
                     .help("清除搜索")
                 }
             }
-            .padding(.horizontal, 10)
+            .padding(.horizontal, 12)
             .frame(height: 30)
-            .background(Color.white.opacity(0.78), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .background(Color.white.opacity(0.78), in: Capsule())
             .overlay {
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .stroke(AcademicTheme.gridBlue, lineWidth: 1)
+                Capsule()
+                    .strokeBorder(AcademicTheme.gridBlue, lineWidth: 1)
             }
 
             HStack(spacing: 8) {

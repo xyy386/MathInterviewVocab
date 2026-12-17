@@ -75,7 +75,7 @@ internal fun TermRow(
                 if (hideChinese) {
                     Surface(
                         onClick = { revealed = true },
-                        shape = RoundedCornerShape(8.dp),
+                        shape = SmoothShape(8.dp),
                         color = Academic.SecondarySurface,
                         border = BorderStroke(1.dp, Academic.Blue.copy(alpha = 0.35f)),
                     ) {
@@ -103,7 +103,7 @@ internal fun TermRow(
                 if (hideEnglish) {
                     Surface(
                         onClick = { revealed = true },
-                        shape = RoundedCornerShape(8.dp),
+                        shape = SmoothShape(8.dp),
                         color = Academic.SecondarySurface,
                         border = BorderStroke(1.dp, Academic.Blue.copy(alpha = 0.35f)),
                     ) {

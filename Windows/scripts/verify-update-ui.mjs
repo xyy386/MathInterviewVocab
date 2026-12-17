@@ -12,7 +12,6 @@ app.setPath('userData', directory);
 app.disableHardwareAcceleration();
 app.commandLine.appendSwitch('disable-background-networking');
 let window;
-let mainWindow;
 let transferScenario = false;
 let state = { currentVersion: '1.5.0', status: 'idle', message: '手动检查', canDownload: false, routeMode: 'auto' };
 const calls = [];
@@ -31,7 +30,7 @@ async function click(text) {
 }
 function publish(patch) {
     state = { ...state, ...patch };
-    for (const current of [window, mainWindow]) if (current && !current.isDestroyed()) current.webContents.send('vocab:update-changed', state);
+    if (window && !window.isDestroyed()) window.webContents.send('vocab:update-changed', state);
     return state;
 }
 
@@ -63,10 +62,12 @@ try {
     ipcMain.handle('vocab:update-pause', () => { calls.push('pause'); return publish({ status: 'paused', canResume: true, canDownload: true, speedBytesPerSecond: 0, message: '断点已保留' }); });
     ipcMain.handle('vocab:update-route', (_event, mode) => { calls.push(`route:${mode}`); return publish({ routeMode: mode }); });
     ipcMain.handle('vocab:update-clear', () => { calls.push('clear'); return publish({ status: 'idle', hasCachedDownload: false, canResume: false, message: '已清除测试缓存' }); });
-    ipcMain.handle('vocab:open-settings', () => { calls.push('view'); });
-    window = new BrowserWindow({ show: false, width: 480, height: 680,
+    // Windows 版设置是主窗口导航里的页面，不再单独开窗口。
+    window = new BrowserWindow({ show: false, width: 1220, height: 780,
         webPreferences: { preload: path.join(root, '.out/app/preload.cjs'), contextIsolation: true, sandbox: true } });
-    await window.loadFile(path.join(root, '.out/app/ui/index.html'), { query: { window: 'settings' } });
+    await window.loadFile(path.join(root, '.out/app/ui/index.html'));
+    await waitFor('Boolean(document.querySelector(".settings-toggle.nav-item"))');
+    await evaluate('document.querySelector(".settings-toggle.nav-item").click()');
     await waitFor('Boolean(document.querySelector("[data-testid=software-update]"))');
     assert.deepEqual(calls, [], 'opening settings must not check or download automatically');
     await click('检查更新');
@@ -89,20 +90,15 @@ try {
     await click('下载更新');
     await waitFor('document.querySelector(".update-transfer-detail").textContent.includes("230 KB/s")');
     assert.equal(await evaluate('Array.from(document.querySelectorAll("button")).find(button => button.textContent === "GitHub 直连").disabled'), true);
-    const settings = window;
-    mainWindow = new BrowserWindow({ show: false, width: 1220, height: 780,
-        webPreferences: { preload: path.join(root, '.out/app/preload.cjs'), contextIsolation: true, sandbox: true } });
-    await mainWindow.loadFile(path.join(root, '.out/app/ui/index.html'));
-    window = mainWindow;
+    await click('词汇');
     await waitFor('Boolean(document.querySelector("[data-testid=update-banner]"))');
-    settings.destroy();
-    assert.equal(state.status, 'downloading', 'closing settings must not cancel a transfer');
+    assert.equal(state.status, 'downloading', 'leaving settings must not cancel a transfer');
     for (const tab of ['检测', '学习记录', '词汇']) {
         await click(tab);
         assert.equal(await evaluate('document.querySelector("[data-testid=update-banner]").textContent.includes("230 KB/s")'), true);
     }
     for (const width of [1000, 1220, 1440]) {
-        mainWindow.setSize(width, 780);
+        window.setSize(width, 780);
         for (let sidebar = 0; sidebar < 2; sidebar += 1) {
             await evaluate('document.querySelector(".sidebar-toggle").click()');
             await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
@@ -112,7 +108,7 @@ try {
                 return r.left >= 0 && r.right <= innerWidth && actions.right <= innerWidth && r.bottom <= document.querySelector('.main-content').getBoundingClientRect().top + 1; })()`);
             assert.equal(fit, true, `banner layout ${width} sidebar ${sidebar}`);
             if (process.env.MATH_VOCAB_VALIDATION_DIRECTORY) {
-                const snapshot = await mainWindow.webContents.capturePage();
+                const snapshot = await window.webContents.capturePage();
                 writeFileSync(path.join(process.env.MATH_VOCAB_VALIDATION_DIRECTORY, `windows-update-${width}-${sidebar}.png`), snapshot.toPNG());
             }
         }
@@ -120,12 +116,11 @@ try {
     await click('暂停'); await waitFor('document.querySelector("[data-testid=update-banner]").textContent.includes("已暂停")');
     assert.equal(state.downloadedBytes, 1048576);
     await click('继续'); await waitFor('document.querySelector("[data-testid=update-banner]").textContent.includes("已就绪")');
-    await click('查看'); assert.ok(calls.includes('view'));
-    console.log(`PASS background renderer: route controls, speed, settings close, three modules, 1000/1220/1440 widths, both sidebar states, pause/resume (${process.platform}, no package executed)`);
+    await click('查看'); await waitFor('Boolean(document.querySelector("[data-testid=software-update]"))');
+    console.log(`PASS background renderer: route controls, speed, leaving settings, three modules, 1000/1220/1440 widths, both sidebar states, pause/resume (${process.platform}, no package executed)`);
 } catch (error) { console.error(error); exitCode = 1; }
 finally {
     window?.destroy();
-    if (mainWindow && !mainWindow.isDestroyed()) mainWindow.destroy();
     await session.defaultSession.clearStorageData();
     rmSync(directory, { recursive: true, force: true });
     app.exit(exitCode);

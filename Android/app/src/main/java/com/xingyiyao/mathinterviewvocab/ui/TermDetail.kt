@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
@@ -240,7 +239,7 @@ internal fun RelatedTermCard(
 ) {
     Surface(
         onClick = onSelect,
-        shape = RoundedCornerShape(12.dp),
+        shape = SmoothShape(12.dp),
         color = Academic.SecondarySurface,
         border = BorderStroke(1.dp, Academic.Grid),
         modifier = Modifier.fillMaxWidth().bounceClick(),

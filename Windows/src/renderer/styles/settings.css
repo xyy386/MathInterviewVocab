@@ -1,34 +1,31 @@
-/* 独立设置窗口，grouped form + 即时保存，没有弹窗页脚。 */
-.settings-shell { background: white; color: #252525; }
-.settings-chrome { height: 32px; flex-basis: 32px; background: white; border-bottom: 0; }
-.settings-chrome .window-controls { top: 10px; }
-.settings-window-title { position: absolute; inset: 7px 8px auto 85px; text-align: left; font-size: 13px; font-weight: 600; pointer-events: none; }
-.settings-form { flex: 1; min-height: 0; overflow: auto; padding: 20px; background: white; display: flex; flex-direction: column; gap: 30px; }
-.settings-section h2 { font-size: 13px; font-weight: 600; color: #303035; margin: 0 10px 10px; }
-.settings-group { border-radius: 10px; background: #f5f5f5; padding: 0 10px; }
-.settings-row { min-height: 37px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid #e3e3e5; }
-.settings-accent-row { min-height: 40px; }
-.settings-accent { width: 152px; }
-.settings-accent button { font-size: 13px; }
-.settings-row select { font-size: 13px; }
-.settings-preview-actions { justify-content: flex-start; gap: 10px; min-height: 45px; }
-.settings-preview-actions .secondary-button { border-radius: 6px; background: #e6e6e6; color: #252525; padding: 3px 12px; }
-.settings-value { color: #66666e; }
-.settings-footnote { font-size: 10px; line-height: 14px; padding: 10px 0; min-height: 36px; color: #6e6e75; }
+/* 设置页：放在主窗口导航里，按 Windows 11“设置”应用的分组卡片排版，即时保存，没有弹窗页脚。 */
+.settings-form { height: 100%; overflow: auto; padding: 28px 32px 40px; display: flex; flex-direction: column; gap: 28px; }
+.settings-form > * { width: 100%; max-width: 880px; margin-left: auto; margin-right: auto; }
+.settings-page-title { font: 600 28px/36px var(--font-display); }
+.settings-section h2 { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--navy); margin: 0 0 8px; }
+/* 一组设置是一张卡片（8px），行之间用分隔线；行高 ≥ 48。 */
+.settings-group { border-radius: var(--radius-overlay); background: var(--card); border: 1px solid var(--card-stroke); box-shadow: var(--shadow-card); padding: 0 16px; }
+.settings-row { min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--divider); }
+.settings-accent { width: 220px; }
+.settings-row select { min-width: 120px; }
+.settings-preview-actions { justify-content: flex-start; gap: 8px; }
+.settings-value { color: var(--muted); }
+.settings-footnote { font-size: 12px; line-height: 18px; padding: 10px 0; color: var(--muted); }
+.settings-footnote + .settings-footnote { padding-top: 0; }
 .settings-reset-row { border: 0; }
 .settings-transfer-actions { display: flex; gap: 8px; }
-.settings-transfer-actions .secondary-button { border-radius: 6px; background: #e6e6e6; color: #252525; padding: 3px 12px; font-size: 12px; }
 .settings-transfer-status { margin: 0; padding: 6px 0; min-height: 0; word-break: break-all; }
-.danger-text-button { background: transparent; color: var(--red); padding: 6px 0; font-size: 13px; }
-.settings-error { color: var(--red); font-size: 10px; }
-.settings-save-error { margin: 0 10px; }
-.update-actions { justify-content: flex-start; flex-wrap: wrap; gap: 8px; padding: 8px 0; }
-.update-actions .secondary-button, .update-actions .primary-button { padding: 4px 10px; border-radius: 6px; font-size: 12px; }
-.update-release-link { color: var(--blue); font-size: 11px; margin-left: auto; padding: 5px 0; }
+.danger-text-button { min-height: 32px; background: transparent; color: var(--red); padding: 5px 11px 6px; margin-left: -11px; border-radius: var(--radius-control); font-size: 14px; }
+.danger-text-button:hover:not(:disabled) { background: #b543430f; }
+.settings-error { color: var(--red); font-size: 12px; }
+.settings-save-error { margin: 0; }
+.update-actions { justify-content: flex-start; flex-wrap: wrap; gap: 8px; padding: 10px 0; }
+.update-release-link { min-height: 32px; color: var(--blue); background: transparent; font-size: 14px; margin-left: auto; padding: 5px 11px 6px; border-radius: var(--radius-control); }
+.update-release-link:hover { background: var(--subtle-hover); }
 .update-version { font-variant-numeric: tabular-nums; }
 .update-status { min-height: 0; padding-bottom: 4px; }
-.update-progress { display: flex; gap: 10px; align-items: center; font-size: 11px; color: #66666e; font-variant-numeric: tabular-nums; }
-.update-progress progress { flex: 1; min-width: 0; accent-color: var(--blue); }
-.update-notes { font-size: 11px; line-height: 1.5; padding: 6px 0; color: #555560; }
-.update-notes summary { cursor: pointer; }
+.update-progress { display: flex; gap: 10px; align-items: center; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.update-progress progress { flex: 1; min-width: 0; }
+.update-notes { font-size: 12px; line-height: 18px; padding: 6px 0; color: var(--muted); }
+.update-notes summary { cursor: default; }
 .update-notes p { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 150px; overflow: auto; margin-top: 8px; }

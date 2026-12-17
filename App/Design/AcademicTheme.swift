@@ -46,6 +46,42 @@ enum AcademicTheme {
 
     static let cardCornerRadius: CGFloat = 18
     static let cardPadding: CGFloat = 20
+
+    /// Apple's concentric rule: a shape inset by `padding` inside a container
+    /// with corner radius `outer` uses `outer − padding`, so both curves share
+    /// one centre. Clamped so deeply inset shapes keep a visible corner.
+    static func concentricRadius(
+        outer: CGFloat,
+        inset padding: CGFloat,
+        minimum: CGFloat = 4
+    ) -> CGFloat {
+        max(outer - padding, minimum)
+    }
+}
+
+/// Liquid Glass for navigation and controls only; content cards stay solid.
+/// macOS 26+ uses the system glass, earlier systems a material, and
+/// "Reduce transparency" a solid paper fill.
+struct AcademicGlassModifier<S: InsettableShape>: ViewModifier {
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    let shape: S
+    var interactive = false
+
+    func body(content: Content) -> some View {
+        if reduceTransparency {
+            content
+                .background(AcademicTheme.paperWhite, in: shape)
+                .overlay { shape.strokeBorder(AcademicTheme.inkNavy.opacity(0.14), lineWidth: 1) }
+        } else if #available(macOS 26.0, *) {
+            content.glassEffect(interactive ? .regular.interactive() : .regular, in: shape)
+        } else {
+            content
+                .background(.regularMaterial, in: shape)
+                .overlay { shape.strokeBorder(AcademicTheme.inkNavy.opacity(0.10), lineWidth: 1) }
+                .shadow(color: AcademicTheme.inkNavy.opacity(0.08), radius: 10, y: 4)
+        }
+    }
 }
 
 /// A quiet, paper-like surface for vocabulary and assessment content.
@@ -95,6 +131,21 @@ extension View {
                 contentPadding: contentPadding
             )
         )
+    }
+
+    func academicGlass<S: InsettableShape>(in shape: S, interactive: Bool = false) -> some View {
+        modifier(AcademicGlassModifier(shape: shape, interactive: interactive))
+    }
+
+    /// Content scrolling under the toolbar fades out softly instead of being
+    /// cut off at a hard edge (macOS 26+; earlier systems keep the plain edge).
+    @ViewBuilder
+    func academicSoftScrollEdge() -> some View {
+        if #available(macOS 26.0, *) {
+            scrollEdgeEffectStyle(.soft, for: .top)
+        } else {
+            self
+        }
     }
 
     /// Keeps long-form app content centered and readable at every window size.

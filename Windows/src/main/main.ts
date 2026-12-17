@@ -17,7 +17,6 @@ protocol.registerSchemesAsPrivileged([{ scheme: 'vocab', privileges: {
 const root = __dirname;
 const resources = path.join(root, 'resources');
 let mainWindow: BrowserWindow | null = null;
-let settingsWindow: BrowserWindow | null = null;
 
 function dataDirectory(): string {
     if (!app.isPackaged && process.env.MATH_VOCAB_TEST_DATA_DIR) return path.resolve(process.env.MATH_VOCAB_TEST_DATA_DIR);
@@ -63,7 +62,7 @@ async function initialize(): Promise<void> {
         return net.fetch(pathToFileURL(target).toString());
     });
 
-    const windows = () => [mainWindow, settingsWindow].filter((window): window is BrowserWindow => Boolean(window && !window.isDestroyed()));
+    const windows = () => [mainWindow].filter((window): window is BrowserWindow => Boolean(window && !window.isDestroyed()));
     const broadcast = (change: unknown) => windows().forEach(window => window.webContents.send('vocab:data-changed', change));
     let installing = false;
     let confirmingInstall = false;
@@ -96,27 +95,16 @@ async function initialize(): Promise<void> {
             if (!url.startsWith('vocab://bundle/index.html')) event.preventDefault();
         });
     };
+    // Windows 11 习惯：系统原生的最小化／最大化／关闭按钮（含贴靠布局），
+    // 标题栏区域由页面绘制，与内容共用浅色 Mica 风格底色。
+    const titleBarHeight = 48;
     const windowOptions = {
-        frame: false, backgroundColor: '#F7F9FC', autoHideMenuBar: true,
+        titleBarStyle: 'hidden' as const,
+        titleBarOverlay: { color: '#00000000', symbolColor: '#1A1A1A', height: titleBarHeight },
+        backgroundColor: '#EEF1F6', autoHideMenuBar: true,
         icon: path.join(resources, 'icon.png'), show: false,
         webPreferences: { preload: path.join(root, 'preload.cjs'), nodeIntegration: false, contextIsolation: true,
             sandbox: true, webSecurity: true, spellcheck: false },
-    };
-    const openSettings = async () => {
-        if (settingsWindow && !settingsWindow.isDestroyed()) {
-            if (settingsWindow.isMinimized()) settingsWindow.restore();
-            settingsWindow.show(); settingsWindow.focus(); return;
-        }
-        settingsWindow = new BrowserWindow({ ...windowOptions, title: '“数学面试词汇”设置',
-            width: 480, height: 680, resizable: false, maximizable: false, fullscreenable: false });
-        const window = settingsWindow;
-        protectWindow(window);
-        window.once('ready-to-show', () => { window.show(); window.focus(); });
-        window.on('closed', () => {
-            settingsWindow = null;
-            windows().forEach(window => window.webContents.send('vocab:stop-audio'));
-        });
-        await window.loadURL('vocab://bundle/index.html?window=settings');
     };
     const handle = (channel: string, callback: (event: IpcMainInvokeEvent, ...args: unknown[]) => unknown) => {
         ipcMain.handle(channel, (event, ...args) => {
@@ -154,7 +142,6 @@ async function initialize(): Promise<void> {
         windows().filter(window => window.webContents !== event.sender).forEach(window => window.webContents.send('vocab:stop-audio'));
         return audio.find(text, accent);
     });
-    handle('vocab:open-settings', () => openSettings());
     handle('vocab:update-state', () => updater.state);
     handle('vocab:update-check', () => updater.check());
     let confirmingDownload = false;
@@ -205,14 +192,6 @@ async function initialize(): Promise<void> {
     });
     handle('vocab:update-reveal', () => updater.showDownload());
     handle('vocab:update-release', () => updater.showRelease());
-    handle('vocab:window-action', (event, action) => {
-        const window = BrowserWindow.fromWebContents(event.sender);
-        if (action === 'close') window?.close();
-        else if (action === 'minimize') window?.minimize();
-        else if (action === 'maximize' && window && window === mainWindow) {
-            if (window.isMaximized()) window.unmaximize(); else window.maximize();
-        } else if (action !== 'maximize') throw new Error('无效窗口操作。');
-    });
     handle('vocab:export-progress', async event => {
         const window = BrowserWindow.fromWebContents(event.sender);
         if (!window) return { status: 'cancelled' };
@@ -265,7 +244,7 @@ async function initialize(): Promise<void> {
     });
     protectWindow(mainWindow);
     mainWindow.once('ready-to-show', () => mainWindow?.show());
-    mainWindow.on('closed', () => { mainWindow = null; settingsWindow?.close(); });
+    mainWindow.on('closed', () => { mainWindow = null; });
     await mainWindow.loadURL('vocab://bundle/index.html');
 }
 

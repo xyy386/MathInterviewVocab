@@ -205,8 +205,10 @@ try {
         assert.ok(await evaluate('Boolean(document.querySelector("[data-testid=quiz-summary]"))'));
         await key('a'); await key('ArrowRight'); assert.equal(progress.attempts.length, 10);
     });
-    await check('settings window has no vocabulary or quiz keyboard handlers', async () => {
-        await open({ window: 'settings' });
+    await check('settings page has no vocabulary or quiz keyboard handlers', async () => {
+        await open();
+        await evaluate('document.querySelector(".settings-toggle.nav-item").click()');
+        await waitFor('Boolean(document.querySelector("[data-testid=settings-window]"))');
         await key('a'); await key('1'); await key('ArrowRight'); await key('Enter');
         assert.equal(progress.attempts.length, 10);
         assert.ok(await evaluate('Boolean(document.querySelector("[data-testid=settings-window]"))'));

@@ -2,11 +2,14 @@ package com.xingyiyao.mathinterviewvocab.ui
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -15,7 +18,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -42,6 +44,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -125,7 +128,7 @@ object Academic {
     val IsDark: Boolean
         @Composable @ReadOnlyComposable get() = LocalAcademicPalette.current.isDark
 
-    val Shape = RoundedCornerShape(18.dp)
+    val Shape = SmoothShape(18.dp)
 
     @Composable
     @ReadOnlyComposable
@@ -221,16 +224,41 @@ fun ReadingColumn(
             scrollState.scrollTo(0)
         }
     }
-    Column(
-        modifier = modifier.fillMaxWidth().verticalScroll(scrollState).padding(horizontal = 20.dp, vertical = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
+    Box(modifier.fillMaxWidth()) {
         Column(
-            modifier = Modifier.widthIn(max = maxWidth).fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
-            content = content,
-        )
+            modifier = Modifier.fillMaxWidth().verticalScroll(scrollState).padding(horizontal = 20.dp, vertical = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Column(
+                modifier = Modifier.widthIn(max = maxWidth).fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(20.dp),
+                content = content,
+            )
+        }
+        ScrollEdgeFade(visible = scrollState.canScrollBackward, top = true, modifier = Modifier.align(Alignment.TopCenter))
+        ScrollEdgeFade(visible = scrollState.canScrollForward, top = false, modifier = Modifier.align(Alignment.BottomCenter))
     }
+}
+
+/**
+ * 滚动边缘效果：内容滚到栏下时柔和淡出，而不是被硬切；只在该方向还能滚动时出现，
+ * 静止在顶部或底部时不遮挡任何内容。
+ */
+@Composable
+fun ScrollEdgeFade(visible: Boolean, top: Boolean, modifier: Modifier = Modifier) {
+    val alpha by animateFloatAsState(if (visible) 1f else 0f, tween(160), label = "scrollEdgeFade")
+    val paper = Academic.Paper
+    Box(
+        modifier
+            .fillMaxWidth()
+            .height(18.dp)
+            .graphicsLayer { this.alpha = alpha }
+            .background(
+                Brush.verticalGradient(
+                    if (top) listOf(paper, paper.copy(alpha = 0f)) else listOf(paper.copy(alpha = 0f), paper),
+                ),
+            ),
+    )
 }
 
 @Composable
@@ -245,7 +273,7 @@ fun SectionHeading(title: String, subtitle: String? = null) {
 fun TermBadge(text: String, color: Color = Academic.Blue) {
     Surface(
         color = color.copy(alpha = if (Academic.IsDark) 0.16f else 0.10f),
-        shape = RoundedCornerShape(8.dp),
+        shape = SmoothShape(8.dp),
         border = BorderStroke(0.5.dp, color.copy(alpha = 0.28f)),
     ) {
         Text(

@@ -52,11 +52,9 @@ export interface VocabAPI {
   onSelectionSpeak(callback: (text: string) => void): () => void;
   onStopAudio(callback: () => void): () => void;
   onDataChanged(callback: (change: DataChange) => void): () => void;
-  openSettings(): Promise<void>;
   confirmReset(): Promise<boolean>;
   exportProgress(): Promise<ProgressTransferResult>;
   importProgress(): Promise<ProgressTransferResult>;
-  windowAction(action: 'close' | 'minimize' | 'maximize'): Promise<void>;
   getUpdateState(): Promise<UpdateState>;
   checkForUpdates(): Promise<UpdateState>;
   downloadUpdate(): Promise<UpdateState>;

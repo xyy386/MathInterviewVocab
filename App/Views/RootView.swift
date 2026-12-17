@@ -41,6 +41,7 @@ struct RootView: View {
 
     var body: some View {
         destinationView(selection)
+            .academicSoftScrollEdge()
             .safeAreaInset(edge: .top, spacing: 0) { UpdateProgressBanner() }
             .toolbar {
                 ToolbarItem(placement: .principal) {
@@ -73,12 +74,16 @@ struct RootView: View {
 
 private struct AppSectionPicker: View {
     @Binding var selection: AppDestination
+    @Namespace private var selectionNamespace
 
     var body: some View {
         HStack(spacing: 2) {
             ForEach(AppDestination.allCases) { destination in
+                let isSelected = selection == destination
                 Button {
-                    selection = destination
+                    withAnimation(.snappy(duration: 0.28)) {
+                        selection = destination
+                    }
                 } label: {
                     HStack(spacing: 6) {
                         Image(systemName: destination.icon)
@@ -87,37 +92,45 @@ private struct AppSectionPicker: View {
                     }
                         .font(.subheadline.weight(.semibold))
                         .frame(minWidth: 92)
-                        .padding(.horizontal, 8)
+                        .padding(.horizontal, 10)
                         .padding(.vertical, 6)
                         .foregroundStyle(
-                            selection == destination
+                            isSelected
                                 ? Color.white
                                 : AcademicTheme.inkNavy.opacity(0.78)
                         )
                         .background {
-                            RoundedRectangle(cornerRadius: 7, style: .continuous)
-                                .fill(
-                                    selection == destination
-                                        ? AcademicTheme.formulaBlue
-                                        : Color.clear
-                                )
+                            // A capsule inside a capsule, inset by the same
+                            // 3 pt on every side, keeps the corners concentric.
+                            if isSelected {
+                                Capsule()
+                                    .fill(AcademicTheme.formulaBlue)
+                                    .matchedGeometryEffect(id: "selection", in: selectionNamespace)
+                            }
                         }
+                        .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
                 .keyboardShortcut(destination.shortcut, modifiers: .command)
                 .help("\(destination.title)（⌘\(destination.shortcutLabel)）")
-                .accessibilityAddTraits(
-                    selection == destination ? .isSelected : []
-                )
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
         .padding(3)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .stroke(AcademicTheme.inkNavy.opacity(0.12), lineWidth: 1)
-        }
+        .modifier(SectionPickerSurface())
         .accessibilityElement(children: .contain)
         .accessibilityLabel("主要功能")
+    }
+}
+
+/// macOS 26+ already sets toolbar items on Liquid Glass, so the picker adds no
+/// second layer there; earlier systems get a material capsule of their own.
+private struct SectionPickerSurface: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(macOS 26.0, *) {
+            content
+        } else {
+            content.academicGlass(in: Capsule())
+        }
     }
 }

@@ -1,6 +1,19 @@
-/* 窄窗口与减少动态效果。 */
-@media (max-width: 1100px) { .window-title.with-sidebar { display: none; } }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
+/* 窄窗口、减少动态效果、透明度与高对比度。 */
+@media (max-width: 1100px) { .title-bar-subtitle { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
+}
+/* 关闭“透明效果”时，亚克力弹出层与吸顶标题改为实色。 */
+@media (prefers-reduced-transparency: reduce) {
+  .filter-panel, .list-section-title { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .filter-panel { background: #f9f9f9; }
+  .list-section-title { background: #f6f7f9; }
+}
+/* Windows 对比度主题：让系统颜色接管描边与选中状态。 */
+@media (forced-colors: active) {
+  .nav-item.is-selected::before, .term-row.is-selected::before, .segmented-control button.is-active::after { background: Highlight; }
+  .academic-card, .settings-group, .content-layer, .info-bar { border-color: CanvasText; }
+}
 .math-unit { display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; line-height: 0; user-select: all; }
 .math-unit > svg { display: block; max-width: none; flex-shrink: 0; }
 .math-display { display: block; margin: .45em 0; }

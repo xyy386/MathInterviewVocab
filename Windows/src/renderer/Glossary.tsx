@@ -21,13 +21,14 @@ export interface GlossaryViewProps {
     audio: AudioController;
     onFavorite: (id: number) => Promise<void>;
     sidebarOpen: boolean;
+    onSidebarToggle?: () => void;
     sidebarWidth: number;
     onSidebarResize: (width: number) => void;
 }
 
 export function GlossaryView({
     terms, progress, settings, audio, onFavorite,
-    sidebarOpen, sidebarWidth, onSidebarResize,
+    sidebarOpen, sidebarWidth, onSidebarResize, onSidebarToggle,
 }: GlossaryViewProps) {
     const [query, setQuery] = useState('');
     const [subjectID, setSubjectID] = useState('');
@@ -157,6 +158,10 @@ export function GlossaryView({
             {sidebarOpen && (
                 <aside className="term-sidebar" aria-label="专业词汇" data-testid="term-sidebar">
                     <div className="sidebar-controls">
+                        <div className="pane-header">
+                            <h2>专业词汇</h2>
+                            {onSidebarToggle && <button type="button" className="icon-button subtle sidebar-toggle" title="隐藏词汇列表" aria-label="隐藏词汇列表" onClick={onSidebarToggle}><Icon name="sidebar" size={16}/></button>}
+                        </div>
                         <div className="search-field">
                             <Icon name="magnifyingglass" />
                             <input
@@ -257,6 +262,7 @@ export function GlossaryView({
                     }} />
             )}
             <main ref={detailRef} className="detail-pane">
+                {!sidebarOpen && onSidebarToggle && <button type="button" className="icon-button floating-pane-toggle sidebar-toggle" title="显示词汇列表" aria-label="显示词汇列表" onClick={onSidebarToggle}><Icon name="sidebar" size={16}/></button>}
                 {selectedTerm
                     ? <TermDetail key={selectedTerm.id} term={selectedTerm} progress={progress} settings={settings} audio={audio} onFavorite={onFavorite} />
                     : <GlossaryWelcome terms={terms} progress={progress} />}

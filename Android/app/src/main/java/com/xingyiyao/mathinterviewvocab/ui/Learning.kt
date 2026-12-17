@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -155,21 +154,21 @@ fun LearningScreen(state: AppUiState, viewModel: AppViewModel) {
                 Metric(
                     summary.attemptedCount.toString(),
                     "已检测词汇 ›",
-                    Modifier.clip(RoundedCornerShape(10.dp))
+                    Modifier.clip(SmoothShape(10.dp))
                         .clickable { viewModel.openFilteredGlossary(learningStatus = "attempted") }
                         .padding(6.dp),
                 )
                 Metric(
                     summary.masteredCount.toString(),
                     "已掌握 ›",
-                    Modifier.clip(RoundedCornerShape(10.dp))
+                    Modifier.clip(SmoothShape(10.dp))
                         .clickable { viewModel.openFilteredGlossary(learningStatus = "mastered") }
                         .padding(6.dp),
                 )
                 Metric(
                     summary.dueCount.toString(),
                     "到期复习 ›",
-                    Modifier.clip(RoundedCornerShape(10.dp))
+                    Modifier.clip(SmoothShape(10.dp))
                         .clickable(enabled = summary.dueCount > 0) {
                             viewModel.setPreferences(state.progress.quizPreferences.copy(scope = "due"))
                             viewModel.selectTab("quiz")
@@ -179,7 +178,7 @@ fun LearningScreen(state: AppUiState, viewModel: AppViewModel) {
                 Metric(
                     summary.wrongCount.toString(),
                     "错题 ›",
-                    Modifier.clip(RoundedCornerShape(10.dp))
+                    Modifier.clip(SmoothShape(10.dp))
                         .clickable { viewModel.openFilteredGlossary(learningStatus = "mistakes") }
                         .padding(6.dp),
                 )
@@ -188,7 +187,7 @@ fun LearningScreen(state: AppUiState, viewModel: AppViewModel) {
                 Metric(
                     state.progress.favoriteIDs.size.toString(),
                     "我的收藏 ›",
-                    Modifier.clip(RoundedCornerShape(10.dp))
+                    Modifier.clip(SmoothShape(10.dp))
                         .clickable { viewModel.openFilteredGlossary(favoritesOnly = true) }
                         .padding(6.dp),
                 )
@@ -213,7 +212,7 @@ fun LearningScreen(state: AppUiState, viewModel: AppViewModel) {
                 }
                 Card(
                     onClick = { viewModel.openFilteredGlossary(subjectID = subject.id) },
-                    shape = RoundedCornerShape(14.dp),
+                    shape = SmoothShape(14.dp),
                     colors = CardDefaults.cardColors(containerColor = Academic.Surface),
                     border = BorderStroke(if (isDragging) 1.5.dp else 1.dp, if (isDragging) accent else Academic.Grid),
                     modifier = Modifier.fillMaxWidth().bounceClick(),
@@ -475,7 +474,7 @@ private fun DistributionLegendRow(
 ) {
     val rowModifier = Modifier
         .fillMaxWidth()
-        .clip(RoundedCornerShape(8.dp))
+        .clip(SmoothShape(8.dp))
         .let { if (onClick != null) it.clickable(onClick = onClick) else it }
         .padding(horizontal = 4.dp, vertical = 3.dp)
     Row(
@@ -516,7 +515,7 @@ private fun SubjectSegmentedBar(
         Modifier
             .fillMaxWidth()
             .height(9.dp)
-            .clip(RoundedCornerShape(5.dp))
+            .clip(SmoothShape(5.dp))
             .background(Academic.Grid),
     ) {
         if (masteredWeight > 0f) {

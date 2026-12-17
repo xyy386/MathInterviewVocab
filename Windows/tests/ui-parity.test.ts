@@ -238,11 +238,18 @@ test('knowledge axis has all three Mac nodes and rounds the displayed percentage
     assert.match(render(KnowledgeAxis, { value: -1 }), /--fraction:0/);
 });
 
-test('settings-window source contract is independent, reusable and synchronizes saved data', () => {
-    assert.match(mainSource, /settingsWindow = new BrowserWindow/);
-    assert.match(mainSource, /width: 480, height: 680, resizable: false/);
-    assert.match(mainSource, /index\.html\?window=settings/);
-    assert.match(mainSource, /settingsWindow\.show\(\); settingsWindow\.focus\(\); return/);
+test('Windows shell keeps native caption buttons and opens settings as an in-app page that synchronizes saved data', () => {
+    const app = source('App.tsx');
+    // 系统标题栏按钮（含 Windows 11 贴靠布局），不再自绘红黄绿按钮。
+    assert.match(mainSource, /titleBarStyle: 'hidden'/);
+    assert.match(mainSource, /titleBarOverlay: \{/);
+    assert.doesNotMatch(mainSource, /frame: false|settingsWindow|vocab:window-action|vocab:open-settings/);
+    assert.doesNotMatch(app, /window-close|window-minimize|window-maximize|windowAction/);
+    // 设置在导航窗格底部，Ctrl+, 打开；Ctrl+F 跳到搜索框。
+    assertOrder(app, ['className="nav-pane"', 'className="main-navigation"', 'className="nav-footer"', 'settings-toggle']);
+    assert.match(app, /event\.key === ','\) \{ event\.preventDefault\(\); navigate\('settings'\)/);
+    assert.match(app, /event\.key\.toLowerCase\(\) === 'f'/);
+    assert.match(app, /page === 'settings' && <SettingsView/);
     assert.match(mainSource, /vocab:data-changed/);
     assert.match(mainSource, /broadcast\(\{ settings: value \}\)/);
     assert.match(mainSource, /vocab:stop-audio/);

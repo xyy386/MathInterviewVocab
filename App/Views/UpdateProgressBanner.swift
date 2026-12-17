@@ -49,13 +49,16 @@ struct UpdateProgressContent: View {
                         Button("查看", action: view).buttonStyle(.borderless)
                     }
                 }
-                .padding(.horizontal, 22).padding(.top, 8)
                 ProgressView(value: Double(state.downloadedBytes), total: Double(max(1, state.totalBytes)))
                     .tint(AcademicTheme.formulaBlue).controlSize(.mini).accessibilityLabel("后台更新下载进度")
             }
-            .padding(.bottom, 2)
-            .background(AcademicTheme.paperWhite)
-            .overlay(alignment: .bottom) { Rectangle().fill(AcademicTheme.gridBlue).frame(height: 1) }
+            .padding(.horizontal, 16).padding(.vertical, 10)
+            // Floats 8 pt inside the window instead of being glued to the
+            // toolbar; glass because it is a control surface, not content.
+            .academicGlass(in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .padding(.horizontal, 12).padding(.top, 8)
+            .frame(maxWidth: 760)
+            .frame(maxWidth: .infinity)
             .accessibilityElement(children: .contain).accessibilityLabel("后台更新进度")
         }
     }

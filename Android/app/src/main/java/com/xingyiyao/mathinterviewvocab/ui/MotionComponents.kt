@@ -569,7 +569,7 @@ fun StaggeredBatchFilterPanel(
                         }
                     }
                 },
-                shape = RoundedCornerShape(12.dp),
+                shape = SmoothShape(12.dp),
                 color = if (item.checked) Academic.Blue.copy(alpha = 0.09f) else Academic.Surface,
                 border = BorderStroke(1.dp, if (item.checked) Academic.Blue else Academic.Grid),
                 modifier = Modifier.fillMaxWidth().graphicsLayer {

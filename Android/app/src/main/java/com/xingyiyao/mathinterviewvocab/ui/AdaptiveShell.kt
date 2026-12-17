@@ -310,23 +310,37 @@ fun VocabularyApp(viewModel: AppViewModel) {
 @Composable
 private fun StatusMessage(message: String, error: Boolean, onDismiss: () -> Unit, action: String = "关闭") {
     val color = if (error) Academic.Error else Academic.Blue
-    Surface(color = color.copy(alpha = 0.08f)) {
+    // 提示条浮在内容上方、四周留白，而不是贴满整行；按钮圆角与外框同心。
+    Surface(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+        color = Academic.Surface,
+        shape = SmoothShape(BannerRadius),
+        border = BorderStroke(1.dp, color.copy(alpha = 0.28f)),
+        shadowElevation = 2.dp,
+    ) {
         Row(
-            Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
+            Modifier.fillMaxWidth().background(color.copy(alpha = 0.06f))
+                .padding(start = 14.dp, end = BannerInset, top = BannerInset, bottom = BannerInset),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(message, Modifier.weight(1f), color = color, style = MaterialTheme.typography.bodyMedium)
-            TextButton(onClick = onDismiss) { Text(action) }
+            TextButton(onClick = onDismiss, shape = SmoothShape(concentricRadius(BannerRadius, BannerInset))) { Text(action) }
         }
     }
 }
 
 @Composable
 private fun BackgroundUpdateBar(update: UpdateUiState, onAction: () -> Unit) {
-    Surface(color = Academic.BlueSoft) {
-        Column(Modifier.fillMaxWidth()) {
+    Surface(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+        color = Academic.Surface,
+        shape = SmoothShape(BannerRadius),
+        border = BorderStroke(1.dp, Academic.Blue.copy(alpha = 0.24f)),
+        shadowElevation = 2.dp,
+    ) {
+        Column(Modifier.fillMaxWidth().background(Academic.BlueSoft)) {
             Row(
-                Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
+                Modifier.fillMaxWidth().padding(start = 14.dp, end = BannerInset, top = BannerInset, bottom = BannerInset),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
@@ -337,7 +351,7 @@ private fun BackgroundUpdateBar(update: UpdateUiState, onAction: () -> Unit) {
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
                 )
-                TextButton(onClick = onAction) {
+                TextButton(onClick = onAction, shape = SmoothShape(concentricRadius(BannerRadius, BannerInset))) {
                     Text(if (update.canInstall) "立即安装" else "查看")
                 }
             }
@@ -364,7 +378,7 @@ internal fun UndoToastBanner(
 ) {
     Surface(
         modifier = modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
-        shape = RoundedCornerShape(12.dp),
+        shape = SmoothShape(BannerRadius),
         color = Academic.Surface,
         shadowElevation = 4.dp,
         border = BorderStroke(1.dp, Academic.Blue.copy(alpha = 0.35f)),
@@ -500,3 +514,7 @@ internal fun CompactBottomBar(
         }
     }
 }
+
+/** 浮动提示条的外圆角与内边距；内部按钮圆角 = 外圆角 − 内边距（同心）。 */
+private val BannerRadius = 16.dp
+private val BannerInset = 4.dp

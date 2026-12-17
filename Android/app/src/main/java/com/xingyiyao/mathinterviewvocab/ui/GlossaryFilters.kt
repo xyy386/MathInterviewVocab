@@ -92,7 +92,7 @@ internal fun GlossaryFilterHeader(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Surface(
-                    shape = RoundedCornerShape(12.dp),
+                    shape = SmoothShape(12.dp),
                     color = Academic.Paper,
                     border = BorderStroke(1.dp, if (searchFocused) Academic.Blue else Academic.Grid),
                     modifier = Modifier.weight(1f).heightIn(min = 40.dp),
@@ -146,7 +146,7 @@ internal fun GlossaryFilterHeader(
                 }
                 Surface(
                     onClick = { dismissKeyboard(); onFiltersExpandedChange(!filtersExpanded) },
-                    shape = RoundedCornerShape(10.dp),
+                    shape = SmoothShape(10.dp),
                     color = if (filterCount > 0 || filtersExpanded) Academic.BlueSoft else Academic.SecondarySurface,
                     border = BorderStroke(
                         1.dp,

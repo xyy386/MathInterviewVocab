@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
@@ -71,7 +70,7 @@ internal fun FlashcardQuestionCard(
 
     Card(
         onClick = { flipped = !flipped },
-        shape = RoundedCornerShape(18.dp),
+        shape = SmoothShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = Academic.Surface),
         border = BorderStroke(1.5.dp, if (showBack) Academic.Blue else Academic.Grid),
         modifier = Modifier
@@ -102,7 +101,7 @@ internal fun FlashcardQuestionCard(
                     )
                     Surface(
                         color = Academic.SecondarySurface,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = SmoothShape(12.dp),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Text(

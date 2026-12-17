@@ -103,6 +103,7 @@ export function SettingsView({ settings, audio, audioInfo, onSave, onReset, erro
 
   return (
     <main className="settings-form" aria-label="数学面试词汇设置" data-testid="settings-window">
+      <h1 className="settings-page-title">设置</h1>
       <section className="settings-section" aria-labelledby="speech-section-title">
         <h2 id="speech-section-title">英语发音</h2>
         <div className="settings-group">

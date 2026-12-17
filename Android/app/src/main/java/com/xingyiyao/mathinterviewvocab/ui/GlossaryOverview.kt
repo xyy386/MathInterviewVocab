@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -43,7 +42,7 @@ internal fun MiniStudyDashboardCard(state: AppUiState) {
     val masteryFraction = (masteredCount.toFloat() / totalCount.toFloat()).coerceIn(0f, 1f)
 
     Card(
-        shape = RoundedCornerShape(14.dp),
+        shape = SmoothShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = Academic.Surface),
         border = BorderStroke(1.dp, Academic.Grid),
         modifier = Modifier.fillMaxWidth(),

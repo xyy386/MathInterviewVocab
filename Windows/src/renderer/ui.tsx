@@ -39,6 +39,8 @@ const paths: Record<string, ReactNode> = {
   halfcircle: <><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></>,
   dashedcircle: <circle cx="12" cy="12" r="9" strokeDasharray="2 3"/>,
   clock: <><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></>,
+  download: <path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/>,
+  menu: <path d="M4 6h16M4 12h16M4 18h16"/>,
   function: <><path d="M15 4c-4-2-5 2-6 8L7 21c-.5 2-3 2-4 1M5 9h10M16 8l5 8M21 8l-5 8"/></>,
 };
 const aliases: Record<string, string> = {
@@ -59,6 +61,14 @@ const aliases: Record<string, string> = {
 
 export function Icon({ name, size = 14, className = '' }: { name: string; size?: number; className?: string }) {
   return <svg className={`icon ${className}`} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[aliases[name] ?? name] ?? paths.book}</svg>;
+}
+// 标题栏用的品牌小图标，与安装包图标同一配色，不加载外部图片。
+export function AppMark({ size = 16 }: { size?: number }) {
+  return <svg className="app-mark" width={size} height={size} viewBox="0 0 16 16" aria-hidden="true">
+    <rect x="0.5" y="0.5" width="15" height="15" rx="3.5" fill="#14213D"/>
+    <path d="M3.5 5.2c1.6-.4 3.1-.1 4.5.7 1.4-.8 2.9-1.1 4.5-.7v6c-1.6-.4-3.1-.1-4.5.7-1.4-.8-2.9-1.1-4.5-.7z" fill="#F7F9FC"/>
+    <path d="M8 5.9v6" stroke="#2E5AAC" strokeWidth="1"/>
+  </svg>;
 }
 export function AcademicCard({ children, emphasized = false, className = '' }: { children: ReactNode; emphasized?: boolean; className?: string }) {
   return <section className={`academic-card ${emphasized ? 'is-emphasized' : ''} ${className}`}>{children}</section>;

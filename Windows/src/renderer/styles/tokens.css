@@ -1,20 +1,57 @@
-/* 设计令牌：颜色、字体与全局排版。 */
+/* 设计令牌：品牌色沿用学术配色，表面、圆角、字号与控件状态按 Windows 11 Fluent 规范。 */
 :root {
   color-scheme: light;
+  /* 品牌色（与 Mac、Android 同一套） */
   --navy: #14213d;
   --blue: #2e5aac;
   --paper: #f7f9fc;
   --grid: #d9e4f2;
   --green: #1c7c54;
   --red: #b54343;
-  --muted: rgba(20, 33, 61, .62);
+  --muted: rgba(20, 33, 61, .64);
+
+  /* Fluent 表面层级：Mica 风格窗口底色 → 内容层 → 卡片 → 弹出层 */
+  --mica: #eef1f6;
+  --layer: #f8f9fb;
+  --card: #ffffff;
+  --card-stroke: rgba(0, 0, 0, .0578);
+  --divider: rgba(0, 0, 0, .0803);
+  --flyout: rgba(252, 252, 252, .86);
+  --flyout-blur: blur(30px) saturate(150%);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, .04);
+  --shadow-flyout: 0 8px 16px rgba(0, 0, 0, .14), 0 0 2px rgba(0, 0, 0, .08);
+
+  /* 控件填充与描边（标准按钮、文本框、下拉框） */
+  --control-fill: rgba(255, 255, 255, .7);
+  --control-fill-hover: rgba(249, 249, 249, .5);
+  --control-fill-pressed: rgba(249, 249, 249, .3);
+  --control-stroke: rgba(0, 0, 0, .0578);
+  --control-stroke-bottom: rgba(0, 0, 0, .1622);
+  --input-stroke-bottom: rgba(0, 0, 0, .4458);
+  --subtle-hover: rgba(20, 33, 61, .045);
+  --subtle-pressed: rgba(20, 33, 61, .03);
+  --accent-hover: #3563b6;
+  --accent-pressed: #4a72bc;
+  --accent-soft: rgba(46, 90, 172, .09);
+
+  /* 圆角：控件 4，卡片与弹出层 8；嵌套元素取 外圆角 − 内边距，保持同心 */
+  --radius-control: 4px;
+  --radius-overlay: 8px;
+
+  /* Windows 字号阶梯：Caption 12 / Body 14 / Subtitle 20 / Title 28 */
+  --font: 'Segoe UI Variable Text', 'Segoe UI', 'Microsoft YaHei UI', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Segoe UI Variable Display', 'Segoe UI', 'Microsoft YaHei UI', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif;
   --serif: 'Songti SC', 'STSong', 'SimSun', 'Noto Serif CJK SC', serif;
-  --rounded: ui-rounded, 'SF Pro Rounded', 'Segoe UI', 'Microsoft YaHei UI', sans-serif;
-  --mono: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei UI', sans-serif;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei UI', sans-serif;
-  font-size: 13px;
-  line-height: 1.25;
+  --rounded: 'Segoe UI Variable Text', 'Segoe UI', 'Microsoft YaHei UI', ui-rounded, sans-serif;
+  --mono: 'Segoe UI Variable Text', 'Segoe UI', 'Microsoft YaHei UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  --nav-compact: 48px;
+  --nav-expanded: 220px;
+  --title-bar: 48px;
+
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 20px;
   font-synthesis: none;
   color: var(--navy);
-  background: #fafbfd;
+  background: var(--mica);
 }
