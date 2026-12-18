@@ -1,5 +1,15 @@
 # 发布检查说明
 
+## v1.7.1 精简界面说明文字验收
+
+2026-12-18：macOS 1.7.1 build 12、Windows 1.7.1（file build 1.7.1.12）、Android 1.7.1（versionCode 13），源码 `a4da6aa`（界面改动 `382301e` + 版本号）。三端删去卡片下的说明性灰字，只保留报错、进行中状态、确认弹窗与数据；修复 Mac 词条英文名在 SwiftUI 窄宽度探测后保留错误换行、压住音标框的问题。规范词库、2328 段离线音频、63 个公式、学习规则与 `progress.json`／`settings.json` 格式不变。
+
+- 自动化结果：Mac XCTest 与 Swift Testing 共 85 项通过（键盘测试的开始按钮点击位置随页面变短改为 y=107）；Windows 236 项测试（新增断言删去的说明不再出现）、类型检查与生产构建通过；Android `logic-tests`、`:app:testReleaseUnitTest`、`:app:lintRelease`、`:app:assembleRelease` 通过。
+- [Windows 官方 runner 验收](https://github.com/xyy386/MathInterviewVocab/actions/runs/50247599380)（源码 `a4da6aa`）：初装、升级夹具与数据保留等原生安装场景通过。
+- 成品与体积：Mac Universal ZIP 50,128,196 字节；Windows Setup 147,312,385 字节、便携 ZIP 193,973,783 字节；Android APK 61,665,016 字节，`verify-apk.py` 核对正式证书 `24e92a08…1069`、`1.7.1`／`versionCode 13`、326／130 词库、2328 段音频、63 个公式。
+- 签名与发布：同 v1.7.0；Release 草稿回读、公开后匿名下载核对，之后才提交 `updates/` 与 `Android/latest-release.json`。源码在独立 worktree 中从 `main` 打包，未包含同期 1.8 开发分支的改动。
+- 证据边界：Mac 调试版实机目测（词汇、详情、检测、学习记录、设置）；Windows 界面用构建产物 + 模拟数据在浏览器中目测；Android 无模拟器目测。
+
 ## v1.7.0 三端界面焕新验收
 
 2026-12-17：macOS 1.7.0 build 11、Windows 1.7.0（file build 1.7.0.11）、Android 1.7.0（versionCode 12），源码为 `2fb529d`（界面改动 `4d31409` + 版本号）。只改界面：Windows 11 风格外壳（系统标题栏按钮、导航窗格、应用内设置、Ctrl+F）、macOS 工具栏胶囊切换与 Liquid Glass、Android 连续曲率圆角与浮动提示条。规范词库、2328 段离线音频、63 个公式、学习规则与 `progress.json`／`settings.json` 格式不变。设计规则见 [三端设计规范](DESIGN-GUIDELINES.md)。

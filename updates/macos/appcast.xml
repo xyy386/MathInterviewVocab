@@ -6,16 +6,16 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <link>https://github.com/xyy386/MathInterviewVocab</link>
     <description>macOS 正式版；仅在用户主动检查时使用。</description>
     <item>
-      <title>数学面试词汇 1.7.0</title>
-      <link>https://github.com/xyy386/MathInterviewVocab/releases/tag/v1.7.0</link>
-      <sparkle:version>11</sparkle:version>
-      <sparkle:shortVersionString>1.7.0</sparkle:shortVersionString>
+      <title>数学面试词汇 1.7.1</title>
+      <link>https://github.com/xyy386/MathInterviewVocab/releases/tag/v1.7.1</link>
+      <sparkle:version>12</sparkle:version>
+      <sparkle:shortVersionString>1.7.1</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<p>更新说明：<a href="https://github.com/xyy386/MathInterviewVocab/releases/tag/v1.7.0">1.7.0 正式发布页</a>。确认安装后自动退出、替换并重新打开；学习记录保留。</p>]]></description>
-      <enclosure url="https://github.com/xyy386/MathInterviewVocab/releases/download/v1.7.0/MathInterviewVocab-macOS-universal-v1.7.0.zip" length="50139967" type="application/octet-stream" sparkle:edSignature="oawIgyDGoF6V/k3OqCwgHLUWjCSRymn8/XW//hpre2rHeIXFGXbw26kG+xjv7EX4vkz3eqJiv5PAR3YVrLCBCA=="></enclosure>
+      <description><![CDATA[<p>更新说明：<a href="https://github.com/xyy386/MathInterviewVocab/releases/tag/v1.7.1">1.7.1 正式发布页</a>。确认安装后自动退出、替换并重新打开；学习记录保留。</p>]]></description>
+      <enclosure url="https://github.com/xyy386/MathInterviewVocab/releases/download/v1.7.1/MathInterviewVocab-macOS-universal-v1.7.1.zip" length="50128196" type="application/octet-stream" sparkle:edSignature="iqHavtRb/FgFkXhcSkwUbdErLASV8T6vQvL/IBf94w6JEFjQxkRR0qjSSc7SKTB87BpZ0aHeSz9tk89ejlliBw=="></enclosure>
     </item>
   </channel>
 </rss><!-- sparkle-signatures:
-edSignature: ZJUqtduJyyr9UFkGi1T6VmCw3JsCci9CNlCsUnutkJZVUBM1Xt2ba5DISLxCwrbvqyk1uW+Rd5pMJYnlNNaJAw==
+edSignature: FxA9/+V4dSFJ65yFBi7BodqMT1bo9PETRSyjjopej2PWo1vMHxEuKxzngw1WpL8p7dn5q8R/VW7XgyV8TyVYBQ==
 length: 1493
 -->
