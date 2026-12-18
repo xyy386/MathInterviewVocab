@@ -75,6 +75,12 @@ struct SelectablePronunciationText: NSViewRepresentable {
         if let container = textView.textContainer { textView.layoutManager?.ensureLayout(for: container) }
         let bounds = textView.textContainer.flatMap { textView.layoutManager?.usedRect(for: $0) } ?? .zero
         let minimumHeight = ceil(textView.layoutManager?.defaultLineHeight(for: font) ?? font.pointSize * 1.25)
+        // SwiftUI 会用不同宽度探测尺寸；测量后恢复到视图当前宽度，避免最后一次窄探测留下错误的换行。
+        let currentWidth = textView.bounds.width
+        if currentWidth > 0, currentWidth != proposedWidth {
+            textView.textContainer?.containerSize = NSSize(width: currentWidth, height: .greatestFiniteMagnitude)
+            textView.needsLayout = true
+        }
         return CGSize(
             width: proposedWidth,
             height: max(minimumHeight, ceil(bounds.height))
@@ -192,6 +198,12 @@ final class PronunciationTextView: NSTextView {
         needsLayout = true
     }
     override func layout() {
+        if bounds.width > 0 {
+            if let container = textContainer, container.containerSize.width != bounds.width {
+                container.containerSize = NSSize(width: bounds.width, height: .greatestFiniteMagnitude)
+            }
+            updateMathLayout(width: bounds.width)
+        }
         super.layout()
         guard let storage = textStorage, let manager = layoutManager, let container = textContainer else { return }
         manager.ensureLayout(for: container)

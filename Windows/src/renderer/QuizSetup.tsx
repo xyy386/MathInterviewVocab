@@ -16,7 +16,6 @@ export function QuizSetup({ terms, progress, session, persistenceWarning }: Pick
             <div className="reading-column quiz-setup">
                 <header className="page-heading">
                     <h1>用主动选择检验记忆</h1>
-                    <p>每题四个选项，答题后立即查看释义和英文发音。</p>
                 </header>
 
                 <AcademicCard className="quiz-setting-card direction-card">

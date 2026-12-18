@@ -71,7 +71,6 @@ internal fun QuizSummary(state: AppUiState, viewModel: AppViewModel) {
         } else {
             AcademicCard {
                 Text("本次全部答对", style = MaterialTheme.typography.titleMedium, color = Academic.Success)
-                Text("可以尝试其他科目，或切换检测方向继续练习。", color = Academic.Muted)
             }
         }
     }

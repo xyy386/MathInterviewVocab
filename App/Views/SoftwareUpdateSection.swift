@@ -45,23 +45,12 @@ struct SoftwareUpdateSection: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
 
-            Text(status)
-                .font(.caption)
-                .foregroundStyle(isFailure ? AcademicTheme.errorRed : .secondary)
-                .accessibilityLabel(status)
-
-            Text("检查更新后会打开安装窗口，可查看说明、下载或取消。签名校验通过并经你确认后，应用会保存学习记录，退出、替换并重新打开，无需手动解压覆盖。")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-
-            Text("词库与发音始终离线；仅主动检查和下载安装包时联网。不会自动检查、自动安装或上传学习记录；系统权限和安全提示仍会保留。")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-
-            Text("智能或镜像模式会请求第三方加速节点，可切换 GitHub 直连。取消、暂停或退出会保留断点，下次手动继续；不会退出后常驻下载。")
-                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            if !status.isEmpty {
+                Text(status)
+                    .font(.caption)
+                    .foregroundStyle(isFailure ? AcademicTheme.errorRed : .secondary)
+                    .accessibilityLabel(status)
+            }
         }
     }
 
@@ -75,7 +64,7 @@ struct SoftwareUpdateSection: View {
             return updates.transfer.message
         }
         return switch updates.phase {
-        case .idle: "手动检查 GitHub 正式版，不会在后台自动联网。"
+        case .idle: ""
         case .checking: "正在检查更新…"
         case .current: "当前已是最新版本。"
         case .available(let version): "发现新版本 \(version)，请在更新窗口中确认。"

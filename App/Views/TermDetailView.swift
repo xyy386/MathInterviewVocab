@@ -50,10 +50,6 @@ struct TermDetailView: View {
                         .foregroundStyle(.secondary)
                 }
 
-                Text("←／↑ 上一个 · →／↓ 下一个")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-
                 VStack(alignment: .leading, spacing: 12) {
                     // 独立提供可访问文本，保留复制并避免可选 Text 的标签解析递归。
                     Text(term.chinese)
@@ -69,10 +65,6 @@ struct TermDetailView: View {
                         speech.speak(text: selection)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-
-                    Text("双击选择单词，或拖动选择词组；下方可分别试听英美发音并对照音标。")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
 
                     PronunciationPanel(term: term)
 
@@ -136,10 +128,6 @@ struct TermDetailView: View {
                             .foregroundStyle(.secondary)
                     }
                     KnowledgeAxis(progress: Double(streak) / 3.0, tint: status.tint)
-                    Text("连续答对 3 次后标记为已掌握；答错会自动加入错题复习。")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .academicCard()

@@ -10,7 +10,6 @@ export function GlossaryWelcome({ terms, progress }: { terms: Term[]; progress: 
             <header className="welcome-title-group">
                 <h1>数学专业面试</h1>
                 <h2>英文专业词汇汇总</h2>
-                <p className="muted">从左侧选择一个词汇，查看规范英文、中文释义并播放发音。</p>
             </header>
             <div className="welcome-metrics">
                 <Metric value={String(terms.length)} label="全部词汇" color="var(--blue)" />

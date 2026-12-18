@@ -153,11 +153,7 @@ export function SettingsView({ settings, audio, audioInfo, onSave, onReset, erro
             <span>离线语音</span>
             <span className="settings-value" title={audioInfo.source}>Kokoro-82M</span>
           </div>
-          <p className="settings-footnote">
-            {audioReady
-              ? '内置美式与英式自然语音，发音无需联网；语音资源随软件提供。'
-              : '离线语音资源未准备完成，请检查随软件提供的语音资源。'}
-          </p>
+          {!audioReady && <p className="settings-footnote settings-error">离线语音资源未准备完成，请检查随软件提供的语音资源。</p>}
           {playbackError && <p className="settings-footnote settings-error" role="status">{audio.state.message}</p>}
         </div>
       </section>
@@ -167,18 +163,6 @@ export function SettingsView({ settings, audio, audioInfo, onSave, onReset, erro
       <section className="settings-section" aria-labelledby="data-section-title">
         <h2 id="data-section-title">数据</h2>
         <div className="settings-group">
-          <div className="settings-row">
-            <span>学习记录</span>
-            <span className="settings-value">仅保存在当前设备</span>
-          </div>
-          <div className="settings-row">
-            <span>账号</span>
-            <span className="settings-value">不需要</span>
-          </div>
-          <div className="settings-row">
-            <span>学习与发音联网</span>
-            <span className="settings-value">不需要</span>
-          </div>
           <div className="settings-row settings-transfer-row">
             <span>换设备</span>
             <span className="settings-transfer-actions">

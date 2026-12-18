@@ -93,8 +93,6 @@
 .term-main-card { display: flex; flex-direction: column; gap: 12px; }
 .selectable-english { font: 600 24px/32px var(--font-display); color: var(--blue); user-select: text; cursor: text; overflow-wrap: anywhere; }
 ::selection { background: #2e5aac33; }
-.term-hint { line-height: 20px; }
-.shortcut-hint { line-height: 1.5; }
 /* 嵌在卡片里的面板：卡片 8 − 内边距 4 = 4，用控件圆角。 */
 .pronunciation-panel { background: var(--layer); border: 1px solid var(--card-stroke); border-radius: var(--radius-control); padding: 12px 16px; }
 .pronunciation-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; margin-bottom: 8px; }

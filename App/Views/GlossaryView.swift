@@ -105,8 +105,7 @@ struct GlossaryView: View {
                 if filteredTerms.isEmpty {
                     ContentUnavailableView(
                         "没有符合条件的词汇",
-                        systemImage: "text.magnifyingglass",
-                        description: Text("请更换搜索内容、科目或筛选条件。")
+                        systemImage: "text.magnifyingglass"
                     )
                 } else {
                     ForEach(library.subjects) { subject in

@@ -135,7 +135,7 @@ fun LearningScreen(state: AppUiState, viewModel: AppViewModel) {
                         style = MaterialTheme.typography.titleMedium,
                         color = Academic.Ink,
                     )
-                    DistributionLegendRow("已掌握（复习间隔 ≥ 21 天）", summary.masteredCount, Academic.Success) {
+                    DistributionLegendRow("已掌握", summary.masteredCount, Academic.Success) {
                         viewModel.openFilteredGlossary(learningStatus = "mastered")
                     }
                     DistributionLegendRow("学习巩固中", learningCount, Academic.Blue) {
@@ -197,7 +197,6 @@ fun LearningScreen(state: AppUiState, viewModel: AppViewModel) {
         // 9. 学科掌握情况（三态堆叠进度条：已掌握绿 + 错题红 + 学习蓝 + 拖拽排序）
         AcademicCard {
             Text("学科掌握情况", style = MaterialTheme.typography.titleLarge, color = Academic.Ink)
-            Text("连续答对三次标记为已掌握；点击学科可查看词汇，长按可拖拽调整学科顺序。", color = Academic.Muted)
             DraggableSpringColumn(
                 items = orderedSubjectProgress,
                 keySelector = { it.id },
@@ -306,13 +305,8 @@ fun LearningScreen(state: AppUiState, viewModel: AppViewModel) {
                 }
                 "favorites" -> {
                     if (favoriteTerms.isEmpty()) {
-                        Text("还没有收藏任何词汇。在词表行右侧或详情页点击 ⭐ 即可收藏重点概念。", color = Academic.Muted)
+                        Text("还没有收藏", color = Academic.Muted)
                     } else {
-                        Text(
-                            "右滑卡片可飞出取消收藏；点击喇叭可直接听发音，或发起收藏专测。",
-                            color = Academic.Muted,
-                            style = MaterialTheme.typography.bodySmall,
-                        )
                         Button(
                             onClick = {
                                 viewModel.startQuiz(
@@ -326,13 +320,7 @@ fun LearningScreen(state: AppUiState, viewModel: AppViewModel) {
                 }
                 "attempts" -> {
                     if (recentAttempts.isEmpty()) {
-                        Text("暂无答题记录。完成检测后，这里会按时间倒序展示最近 30 条作答明细。", color = Academic.Muted)
-                    } else {
-                        Text(
-                            "展示最近 ${recentAttempts.size} 次答题明细，点击任一记录可跳转词条详情。",
-                            color = Academic.Muted,
-                            style = MaterialTheme.typography.bodySmall,
-                        )
+                        Text("暂无答题记录", color = Academic.Muted)
                     }
                 }
             }

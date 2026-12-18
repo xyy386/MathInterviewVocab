@@ -206,7 +206,6 @@ internal fun TermIndex(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Text("没有符合条件的词汇", style = MaterialTheme.typography.titleMedium, color = Academic.Ink)
-                    Text("试试其他关键词，或清除科目和筛选条件。", color = Academic.Muted)
                     TextButton(onClick = { dismissKeyboard(); viewModel.setQuery(""); viewModel.clearFilters() }) {
                         Text("显示全部词汇")
                     }

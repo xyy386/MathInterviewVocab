@@ -206,11 +206,6 @@ fun TermDetail(term: Term, state: AppUiState, viewModel: AppViewModel) {
                     }
                 }
             }
-            Text(
-                "先根据中文回忆英文，再朗读并核对。连续答对两次可移出错题，连续答对三次标记为已掌握。",
-                color = Academic.Muted,
-                style = MaterialTheme.typography.bodySmall,
-            )
             Button(
                 onClick = {
                     viewModel.startQuiz(

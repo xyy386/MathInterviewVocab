@@ -108,7 +108,7 @@ internal fun WelcomePage(state: AppUiState, viewModel: AppViewModel) {
                 Metric(state.progress.masteredIDs.size.toString(), "已掌握")
             }
         }
-        Text("按学科浏览（长按卡片可拖拽排序）", style = MaterialTheme.typography.titleLarge, color = Academic.Ink)
+        Text("按学科浏览", style = MaterialTheme.typography.titleLarge, color = Academic.Ink)
         DraggableSpringColumn(
             items = state.orderedSubjects,
             keySelector = { it.id },

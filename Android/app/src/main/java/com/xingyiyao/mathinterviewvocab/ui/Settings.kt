@@ -168,11 +168,6 @@ fun SettingsScreen(
             }
             HorizontalDivider(color = Academic.Grid)
             Text("Kokoro 自然语音 · 完全离线", style = MaterialTheme.typography.titleMedium, color = Academic.Ink)
-            Text(
-                "内置 2328 段英美音频，学习和发音无需联网。只播放已收录的完整词组和选中片段；缺少音频时会明确提示，不联网补音，也不切换系统机械语音。",
-                color = Academic.Muted,
-                style = MaterialTheme.typography.bodyMedium,
-            )
         }
         AcademicCard {
             Text("软件更新", style = MaterialTheme.typography.titleLarge, color = Academic.Ink)
@@ -200,16 +195,8 @@ fun SettingsScreen(
                     )
                 }
             }
-            Text(
-                update.message.ifBlank { "仅在你点击时检查 GitHub 正式版，不在启动时联网；支持多线择优、镜像加速与断点续传。" },
-                color = if (update.status == "error") Academic.Error else Academic.Muted,
-            )
-            if (update.activeRouteLabel.isNotBlank() && update.status in setOf("current", "available", "unavailable", "ready")) {
-                Text(
-                    "本次使用线路：${update.activeRouteLabel}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Academic.Blue,
-                )
+            if (update.message.isNotBlank()) {
+                Text(update.message, color = if (update.status == "error") Academic.Error else Academic.Muted)
             }
             if (update.status in setOf("downloading", "verifying")) {
                 if (update.totalBytes > 0) {
@@ -262,19 +249,9 @@ fun SettingsScreen(
                     Text(update.notes, style = MaterialTheme.typography.bodyMedium, color = Academic.Ink)
                 }
             }
-            Text(
-                "安装前核对大小、SHA-256、包名、签名与版本。安装由系统请求你确认；拒绝或取消不会清除学习记录。",
-                style = MaterialTheme.typography.bodySmall,
-                color = Academic.Muted,
-            )
         }
         AcademicCard {
             Text("本地学习数据", style = MaterialTheme.typography.titleLarge, color = Academic.Ink)
-            Text(
-                "收藏、错题、掌握状态和答题记录仅保存在本机。相同签名的覆盖更新会保留记录；卸载应用会删除本机数据。" +
-                    "换设备时可导出为 progress.json，再在另一台设备（含 macOS／Windows 版）导入合并，不经过任何服务器。",
-                color = Academic.Muted,
-            )
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(
                     onClick = {
@@ -297,11 +274,6 @@ fun SettingsScreen(
                 modifier = Modifier.heightIn(min = 48.dp).bounceClick(!state.busy),
             ) { Text("重置学习记录", color = Academic.Error) }
         }
-        Text(
-            "数学面试词汇 · Android\n不含账号、广告或跨端同步。",
-            color = Academic.Muted,
-            style = MaterialTheme.typography.bodySmall,
-        )
     }
     if (resetConfirm) AlertDialog(
         onDismissRequest = { resetConfirm = false },

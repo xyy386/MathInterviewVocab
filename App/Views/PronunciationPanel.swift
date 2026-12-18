@@ -117,12 +117,7 @@ struct PronunciationPanel: View {
             .font(.caption)
             .foregroundStyle(AcademicTheme.successGreen)
         case .idle:
-            Label(
-                "内置英美自然语音，无需联网或首次下载。",
-                systemImage: "internaldrive"
-            )
-            .font(.caption)
-            .foregroundStyle(.secondary)
+            EmptyView()
         }
     }
 }

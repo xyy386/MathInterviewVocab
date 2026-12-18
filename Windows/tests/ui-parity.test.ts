@@ -92,7 +92,8 @@ test('collapsed glossary removes the single index without introducing another na
 
 test('welcome content follows the Mac title, metrics and five learning blocks', () => {
     const welcome = glossaryHTML.slice(glossaryHTML.indexOf('data-testid="glossary-welcome"'));
-    assertOrder(welcome, ['数学专业面试', '英文专业词汇汇总', '从左侧选择一个词汇，查看规范英文、中文释义并播放发音。', '全部词汇', '重点词汇', '已掌握', '五个学习板块']);
+    assert.doesNotMatch(welcome, /从左侧选择一个词汇/);
+    assertOrder(welcome, ['数学专业面试', '英文专业词汇汇总', '全部词汇', '重点词汇', '已掌握', '五个学习板块']);
     assert.equal(count(welcome, /class="welcome-subject-row"/g), 5);
 });
 
@@ -117,7 +118,7 @@ test('detail source contract keeps English, IPA and speech/favorite actions insi
 
 test('quiz setup matches the Mac heading and its three setting cards', () => {
     assert.match(quizHTML, /用主动选择检验记忆/);
-    assert.match(quizHTML, /每题四个选项，答题后立即查看释义和英文发音。/);
+    assert.doesNotMatch(quizHTML, /每题四个选项/);
     assertOrder(quizHTML, ['direction-card', '出题方向', 'scope-card', '练习范围', 'length-card', '题目数量', '开始检测']);
     assert.equal(count(quizHTML, /quiz-setting-card/g), 3);
     assert.doesNotMatch(quizHTML, /ASSESSMENT|常见面试术语|个人练习清单|关闭后，实际出题数量/);
@@ -155,7 +156,7 @@ test('quiz active-source contract preserves labels and routes guarded keyboard a
     assert.match(learning, /String\.fromCharCode\(65 \+ index\)/);
     assert.match(learning, /quizOptionIndex\(key\)/);
     assert.match(learning, /isQuizAdvanceKey\(key\)/);
-    assert.match(learning, /A–D／1–4 选择 · Enter／→／↓ 继续/);
+    assert.doesNotMatch(learning, /A–D／1–4 选择/);
     assert.match(learning, /answerLock\.current = true/);
     assert.match(learning, /advancedQuestionIndex\.current = questionIndex/);
     assert.match(keyboard, /event\.ctrlKey \|\| event\.metaKey \|\| event\.altKey/);
@@ -172,7 +173,8 @@ test('summary-source contract retains the Mac zero-answer and 90/70 percent resu
 });
 
 test('progress title, labels and card order match the Mac dashboard', () => {
-    assertOrder(progressHTML, ['<h1>学习记录</h1>', '记录只保存在当前设备，不需要账号或网络。', 'progress-metrics', '已检测词汇', '已掌握', '到期复习', '错题', '总正确率', '总体掌握度', '分科学习进度', '当前没有待复习词汇']);
+    assert.doesNotMatch(progressHTML, /记录只保存在当前设备|按遗忘曲线安排复习/);
+    assertOrder(progressHTML, ['<h1>学习记录</h1>', 'progress-metrics', '已检测词汇', '已掌握', '到期复习', '错题', '总正确率', '总体掌握度', '分科学习进度', '当前没有待复习词汇']);
     assert.equal(count(progressHTML, /class="academic-card\s+progress-metric"/g), 5);
     assert.equal(count(progressHTML, /class="subject-progress-row"/g), 5);
     assert.doesNotMatch(progressHTML, /LEARNING RECORD|OVERALL MASTERY|把每次练习变成下一步|答题正确率|整体掌握度|达到连续答对标准|共 0 次作答/);
@@ -190,7 +192,7 @@ test('dashboard review list caps at 12 with dividers and exact overflow guidance
     assert.match(html, /13 个/);
     assert.equal(count(html, /class="review-row"/g), 12);
     assert.equal(count(html, /class="review-divider"/g), 11);
-    assert.match(html, /另有 1 个错题，可在“词汇”中选择“仅看错题”。/);
+    assert.match(html, /另有 1 个错题</);
     assert.doesNotMatch(html, /progress-no-mistakes|最多展示前/);
 });
 
@@ -201,7 +203,8 @@ test('progress persistence failure is visible in a dedicated error card', () => 
 });
 
 test('settings matches Mac immediate-save fields without Save/Cancel footer', () => {
-    assertOrder(settingsHTML, ['英语发音', '默认口音', '美式英语', '英式英语', '语速', '试听美式', '试听英式', '离线语音', '软件更新', '数据', '学习记录', '仅保存在当前设备', '账号', '不需要', '学习与发音联网', '清空本机学习记录']);
+    assertOrder(settingsHTML, ['英语发音', '默认口音', '美式英语', '英式英语', '语速', '试听美式', '试听英式', '离线语音', '软件更新', '数据', '换设备', '清空本机学习记录']);
+    assert.doesNotMatch(settingsHTML, /仅保存在当前设备|学习与发音联网|内置美式与英式自然语音/);
     assert.equal(count(settingsHTML, /<option\b/g), 3);
     assertOrder(settingsHTML, ['value="0.75"', '0.75×', 'value="1"', '1×', 'value="1.25"', '1.25×']);
     assert.doesNotMatch(settingsHTML, /<footer|保存设置|取消|Google|需要联网|在线语音/);
@@ -288,8 +291,8 @@ test('learning and pronunciation remain offline and do not bundle Apple font-dep
 
 test('software update settings keep networking opt-in, actual app version and main-process-only downloads', () => {
     assert.match(settingsHTML, /data-testid="software-update"/);
-    assertOrder(settingsHTML, ['软件更新', '当前版本', '检查更新', '词库与发音始终离线']);
-    assert.match(settingsHTML, /仅检查和下载更新时联网/);
+    assertOrder(settingsHTML, ['软件更新', '当前版本', '检查更新']);
+    assert.doesNotMatch(settingsHTML, /词库与发音始终离线|第三方加速节点/);
     assert.match(mainSource, /new AcceleratedUpdater\(app\.getVersion\(\), path\.join\(directory, 'UpdatesCache'\)/);
     assert.match(mainSource, /await updater\.restore\(\)/);
     assert.match(mainSource, /handle\('vocab:update-download', async event/);

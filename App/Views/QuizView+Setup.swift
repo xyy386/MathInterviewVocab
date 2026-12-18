@@ -8,8 +8,6 @@ extension QuizView {
                     Text("用主动选择检验记忆")
                         .font(.system(.largeTitle, design: .serif, weight: .bold))
                         .foregroundStyle(AcademicTheme.inkNavy)
-                    Text("每题四个选项，答题后立即查看释义和英文发音。")
-                        .foregroundStyle(.secondary)
                 }
 
                 VStack(alignment: .leading, spacing: 16) {

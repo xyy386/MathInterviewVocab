@@ -14,8 +14,6 @@ struct GlossaryWelcomeView: View {
                     Text("英文专业词汇汇总")
                         .font(.system(.title, design: .serif, weight: .semibold))
                         .foregroundStyle(AcademicTheme.formulaBlue)
-                    Text("从左侧选择一个词汇，查看规范英文、中文释义并播放发音。")
-                        .foregroundStyle(.secondary)
                 }
 
                 HStack(spacing: 12) {

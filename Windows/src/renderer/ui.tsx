@@ -118,6 +118,6 @@ export function PronunciationPanel({ term, settings, audio, compact = false }: {
         <button type="button" className="secondary-button accent-play" onMouseDown={event => event.preventDefault()} onClick={() => void audio.play(term.speechText, accent)}><Icon name="speaker"/>{label}朗读</button>
       </div>;
     })}
-    <p className={`pronunciation-status ${audio.state.kind === 'error' || audio.state.kind === 'missing' ? 'is-error' : ''}`} role="status">{audio.state.message || '内置自然语音，离线播放。'}</p>
+    {audio.state.message && <p className={`pronunciation-status ${audio.state.kind === 'error' || audio.state.kind === 'missing' ? 'is-error' : ''}`} role="status">{audio.state.message}</p>}
   </section>;
 }

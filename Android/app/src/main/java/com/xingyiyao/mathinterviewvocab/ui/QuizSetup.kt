@@ -121,12 +121,6 @@ internal fun QuizSetup(state: AppUiState, viewModel: AppViewModel) {
                 )
                 Text("包含已掌握词汇", Modifier.weight(1f), color = Academic.Ink)
             }
-            Text(
-                if (preferences.includeMastered) "范围中包含所有符合条件的词汇。"
-                else "已从可出题数量中扣除已掌握词汇。",
-                color = Academic.Muted,
-                style = MaterialTheme.typography.bodySmall,
-            )
         }
         AcademicCard {
             Text("题目数量（拖动滑杆或点击刻度）", style = MaterialTheme.typography.titleLarge, color = Academic.Ink)
@@ -138,7 +132,7 @@ internal fun QuizSetup(state: AppUiState, viewModel: AppViewModel) {
             )
             HorizontalDivider(color = Academic.Grid)
             Text("本次检测 $count 题", style = MaterialTheme.typography.titleMedium, color = Academic.Ink)
-            if (count == 0) Text("当前范围没有可检测词汇。请选择其他范围，或包含已掌握词汇。", color = Academic.Muted)
+            if (count == 0) Text("当前范围没有可检测词汇", color = Academic.Error)
             Button(
                 onClick = { viewModel.startQuiz() },
                 enabled = count > 0 && !state.busy,

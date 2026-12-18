@@ -35,8 +35,6 @@ export function TermDetail({ term, progress, settings, audio, onFavorite }: {
             <AcademicCard emphasized={term.important} className="term-main-card">
                 <h1 className="term-title">{term.chinese}</h1>
                 <SelectableEnglish term={term} onSelection={setSelectedText} className="detail-english" />
-                <p className="term-hint caption muted">双击选择单词，或拖动选择词组；下方可分别试听英美发音并对照音标。</p>
-                <p className="shortcut-hint caption muted">←／↑ 上一个 · →／↓ 下一个</p>
                 <PronunciationPanel term={term} settings={settings} audio={audio} />
                 <div className="speech-actions">
                     <button type="button" className="primary-button button-large" data-testid="speak-full"
@@ -71,7 +69,6 @@ export function TermDetail({ term, progress, settings, audio, onFavorite }: {
                     <span className="term-streak caption muted" data-testid="term-streak">连续答对 {streak} / 3</span>
                 </div>
                 <KnowledgeAxis value={streak / 3} tint={status.tint} />
-                <p className="caption muted">连续答对 3 次后标记为已掌握；答错会自动加入错题复习。</p>
             </AcademicCard>
         </article>
     );

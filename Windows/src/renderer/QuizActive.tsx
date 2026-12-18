@@ -22,7 +22,6 @@ export function QuizActive({ settings, audio, session, currentQuestion, persiste
                     <button type="button" className="secondary-button small-button" onClick={() => { audio.stop(); setStage('summary'); }}>结束本轮</button>
                 </div>
                 <progress className="quiz-progress" value={answeredCount} max={Math.max(questions.length, 1)} aria-label="检测进度" />
-                <p className="shortcut-hint caption muted">A–D／1–4 选择 · Enter／→／↓ 继续</p>
 
                 <AcademicCard emphasized className="quiz-question-card">
                     <span className="section-badge"><Icon name="questionmark" size={10} />{currentQuestion.direction === 'zhToEn' ? '选择对应英文' : '选择对应中文'}</span>

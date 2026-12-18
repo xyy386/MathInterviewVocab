@@ -27,10 +27,6 @@ extension QuizView {
                     ProgressView(value: Double(answeredCount), total: Double(max(questions.count, 1)))
                         .tint(AcademicTheme.formulaBlue)
 
-                    Text("A–D／1–4 选择 · Enter／→／↓ 继续")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-
                     VStack(alignment: .leading, spacing: 10) {
                         SectionBadge(
                             question.direction == .zhToEn ? "选择对应英文" : "选择对应中文",

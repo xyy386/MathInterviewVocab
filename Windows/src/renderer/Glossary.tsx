@@ -245,7 +245,6 @@ export function GlossaryView({
                             <div className="empty-sidebar">
                                 <Icon name="text.magnifyingglass" size={34} />
                                 <h2>没有符合条件的词汇</h2>
-                                <p>请更换搜索内容、科目或筛选条件。</p>
                             </div>
                         )}
                     </div>

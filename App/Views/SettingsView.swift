@@ -51,10 +51,6 @@ struct SettingsView: View {
                 }
 
                 LabeledContent("内置语音", value: "Kokoro 自然语音")
-                Text("美式与英式音频随应用内置，无需联网或首次下载。支持完整词条与内置完整单词、词组选区；未收录的字母片段会提示缺少音频。")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-
                 if case .failed = speech.playbackSource {
                     Label("离线音频无法播放，请重新下载完整应用。", systemImage: "exclamationmark.circle")
                         .font(.caption)
@@ -65,10 +61,6 @@ struct SettingsView: View {
             SoftwareUpdateSection()
 
             Section("数据") {
-                LabeledContent("学习记录", value: "仅保存在当前设备")
-                LabeledContent("账号", value: "不需要")
-                LabeledContent("学习与发音联网", value: "不需要")
-
                 LabeledContent("换设备") {
                     HStack(spacing: 8) {
                         Button("导出学习记录…", action: exportProgress)

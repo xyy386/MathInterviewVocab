@@ -18,15 +18,6 @@ struct ProgressDashboardView: View {
         return progress.dueTermIDs().filter(ids.contains).count
     }
 
-    private var srsNote: String {
-        let base = "按遗忘曲线安排复习：按时答对的间隔依次拉长，间隔达到 21 天即算掌握。"
-        if dueCount > 0 { return base + "现有 \(dueCount) 个词到期，可在“检测”中选择“到期复习”。" }
-        if let next = progress.nextDueDate() {
-            return base + "下次到期：\(next.formatted(date: .abbreviated, time: .omitted))。"
-        }
-        return base
-    }
-
     private var accuracy: Int {
         guard !progress.attempts.isEmpty else { return 0 }
         return Int(
@@ -41,8 +32,6 @@ struct ProgressDashboardView: View {
                     Text("学习记录")
                         .font(.system(.largeTitle, design: .serif, weight: .bold))
                         .foregroundStyle(AcademicTheme.inkNavy)
-                    Text("记录只保存在当前设备，不需要账号或网络。")
-                        .foregroundStyle(.secondary)
                 }
 
                 LazyVGrid(
@@ -92,9 +81,11 @@ struct ProgressDashboardView: View {
                             .foregroundStyle(.secondary)
                     }
                     KnowledgeAxis(progress: overallMastery)
-                    Text(srsNote)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    if dueCount > 0 {
+                        Text("\(dueCount) 个词已到期")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                 }
                 .academicCard()
 
@@ -148,7 +139,7 @@ struct ProgressDashboardView: View {
                         }
 
                         if wrongTerms.count > 12 {
-                            Text("另有 \(wrongTerms.count - 12) 个错题，可在“词汇”中选择“仅看错题”。")
+                            Text("另有 \(wrongTerms.count - 12) 个错题")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }

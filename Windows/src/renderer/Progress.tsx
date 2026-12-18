@@ -23,7 +23,6 @@ export function ProgressView({ terms, progress, audio, persistenceError }: Learn
             <div className="reading-column progress-page">
                 <header className="page-heading">
                     <h1>学习记录</h1>
-                    <p>记录只保存在当前设备，不需要账号或网络。</p>
                 </header>
 
                 <div className="progress-metrics">
@@ -39,11 +38,7 @@ export function ProgressView({ terms, progress, audio, persistenceError }: Learn
                 <AcademicCard className="progress-overall">
                     <div className="progress-section-title"><h2>总体掌握度</h2><span>{summary.masteredCount} / {terms.length}</span></div>
                     <KnowledgeAxis value={summary.overallMastery} />
-                    <p className="progress-srs-note" data-testid="srs-note">
-                        按遗忘曲线安排复习：按时答对的间隔依次拉长，间隔达到 21 天即算掌握。
-                        {summary.dueCount > 0 ? `现有 ${summary.dueCount} 个词到期，可在“检测”中选择“到期复习”。`
-                            : summary.nextDue ? `下次到期：${new Date(summary.nextDue).toLocaleDateString('zh-CN')}。` : ''}
-                    </p>
+                    {summary.dueCount > 0 && <p className="progress-srs-note" data-testid="srs-note">{summary.dueCount} 个词已到期</p>}
                 </AcademicCard>
 
                 <AcademicCard className="progress-subjects">
@@ -73,7 +68,7 @@ export function ProgressView({ terms, progress, audio, persistenceError }: Learn
                                 {index < wrongTerms.length - 1 && <hr className="review-divider" />}
                             </div>
                         ))}
-                        {summary.wrongTerms.length > 12 && <p className="review-more">另有 {summary.wrongTerms.length - 12} 个错题，可在“词汇”中选择“仅看错题”。</p>}
+                        {summary.wrongTerms.length > 12 && <p className="review-more">另有 {summary.wrongTerms.length - 12} 个错题</p>}
                     </AcademicCard>
                 ) : (
                     <AcademicCard className="progress-no-mistakes">
